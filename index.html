@@ -64,6 +64,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .big{font-size:clamp(24px,4vw,32px);font-weight:600;margin:0 0 8px}
 .binter{text-align:center;border-top:8px solid var(--lc);padding:28px 20px;border-radius:14px;background:color-mix(in srgb,var(--lc) 12%,transparent);min-width:min(520px,90vw)}.bnum{margin:0;font-weight:600;color:var(--lc)}.bsub{margin:6px 0 0;font-size:18px}
 #stage{position:relative}.bpill{display:table;margin:0 auto 14px;padding:5px 14px;border-radius:99px;background:var(--lc);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.scale.opts{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.scale.opts button{font:500 15px 'IBM Plex Sans',sans-serif;padding:6px 8px}
 .reader{max-width:640px;text-align:center}.rtext{font-size:clamp(20px,3vw,26px);line-height:1.5;min-height:7em;margin:28px 0 0;transition:opacity .4s;text-wrap:pretty}
 .van{width:90px;height:90px;border-radius:12px;margin:44px auto 0;opacity:0;transition:opacity .4s}
 .pdot{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--tea) 50%,#fff),var(--tea));margin:36px auto 0;transform:scale(.3);transition:transform 2.5s ease-in-out}
@@ -155,6 +156,19 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
     <div class="q" style="margin:0"><p>¿Ha hecho ejercicio físico (caminar rápido, subir escaleras, deporte)?</p><div class="yn" data-k="ejercicio"></div></div>
   </div>
 
+  <div class="box" id="perfilbox" hidden>
+    <h2>Datos iniciales <span class="note" style="font-weight:400">(solo la primera vez)</span></h2>
+    <div class="row"><div><label class="f" for="p_edad">Edad</label><input type="number" id="p_edad" min="14" max="99" inputmode="numeric" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div>
+      <div><label class="f" for="p_foto">Tono de piel</label><select id="p_foto"><option value="">Elija…</option><option value="I">I · Muy clara, siempre se quema al sol</option><option value="II">II · Clara, se quema con facilidad</option><option value="III">III · Intermedia, a veces se quema</option><option value="IV">IV · Morena clara, rara vez se quema</option><option value="V">V · Morena oscura, casi nunca se quema</option><option value="VI">VI · Muy oscura, nunca se quema</option></select></div></div>
+    <div class="q" style="margin-top:14px"><p>Sexo</p><div class="opt" data-k="sexo" data-o="mujer:Mujer|hombre:Hombre|otro:Otro|nd:Prefiero no decir"></div></div>
+    <div class="q"><p>Mano dominante</p><div class="opt" data-k="mano" data-o="derecha:Derecha|izquierda:Izquierda"></div></div>
+    <div class="q"><p>¿En qué muñeca lleva la pulsera?</p><div class="opt" data-k="muneca" data-o="izquierda:Izquierda|derecha:Derecha"></div></div>
+    <div class="q"><p>¿Toma alguna medicación de forma habitual?</p><div class="yn" data-k="med_habitual"></div><div id="p_meddet" hidden style="margin-top:8px"><input type="text" id="p_medq" maxlength="120" placeholder="¿Cuál o cuáles?" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div></div>
+    <div class="q"><p>¿Tiene alguna enfermedad del corazón o respiratoria (hipertensión, arritmia, asma…)?</p><div class="yn" data-k="enf_cr"></div><div id="p_enfdet" hidden style="margin-top:8px"><input type="text" id="p_enfq" maxlength="120" placeholder="¿Cuál?" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div></div>
+    <div class="row"><div><label class="f" for="p_caf">Bebidas con cafeína al día (café, té, cola…)</label><select id="p_caf"><option value="">Elija…</option><option value="0">Ninguna</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4+">4 o más</option></select></div><div></div></div>
+    <div class="q" style="margin-top:14px"><p>Actividad física habitual</p><div class="opt" data-k="actividad" data-o="sedentaria:Poca o ninguna|ligera:Ligera|moderada:Moderada|alta:Alta"></div></div>
+  </div>
+
   <div class="box" id="sleepbox" hidden>
     <h2>Primera sesión de hoy</h2>
     <div class="row">
@@ -163,7 +177,15 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
     </div>
     <div class="q" style="margin-top:16px"><p>Ayer, ¿tuvo algún suceso estresante?</p><div class="yn" data-k="ev_estres"></div><div id="esdet" hidden style="margin-top:8px"><label class="f" for="esq">¿Qué ocurrió?</label><input type="text" id="esq" maxlength="120" placeholder="p. ej. discusión en el trabajo, examen, atasco" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"><div class="row" style="margin-top:8px"><div><label class="f" for="esh">Hora aproximada de inicio</label><input type="time" id="esh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="esd">Duración aproximada</label><select id="esd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div></div>
     <div class="q"><p>Ayer, ¿tuvo alguna situación relajante o una pausa para descansar?</p><div class="yn" data-k="ev_relax"></div><div id="rxdet" hidden style="margin-top:8px"><label class="f" for="rxq">¿Qué fue?</label><input type="text" id="rxq" maxlength="120" placeholder="p. ej. paseo, siesta, ver una película" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"><div class="row" style="margin-top:8px"><div><label class="f" for="rxh">Hora aproximada de inicio</label><input type="time" id="rxh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="rxd">Duración aproximada</label><select id="rxd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div></div>
-    <p class="note">Si hubo varios, indique el más importante. Estas preguntas solo aparecen en la primera sesión de cada día.</p>
+    <div class="q"><p>¿Cómo durmió anoche?<span>1 = muy mal · 5 = muy bien</span></p><div class="scale" data-k="sueno_calidad" data-n="5"></div></div>
+    <div class="q"><p>¿Se despertó durante la noche?</p><div class="yn" data-k="despertares"></div></div>
+    <div class="q"><p>Ayer, ¿tomó alcohol?</p><div class="opt" data-k="alcohol_ayer" data-o="no:No|1-2:1–2 bebidas|3+:3 o más"></div></div>
+    <div class="q"><p>Ayer, ¿hizo ejercicio intenso?</p><div class="yn" data-k="ejercicio_ayer"></div></div>
+    <div class="q"><p>¿Se encuentra enfermo o con algún síntoma (resfriado, fiebre, dolor)?</p><div class="yn" data-k="sintomas"></div><div id="sintdet" hidden style="margin-top:8px"><input type="text" id="sintq" maxlength="120" placeholder="¿Cuál?" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div></div>
+    <div class="q"><p>¿Ha tomado hoy algún medicamento?</p><div class="yn" data-k="medicacion"></div><div id="meddet" hidden style="margin-top:8px"><input type="text" id="medq" maxlength="120" placeholder="¿Cuál?" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div></div>
+    <div class="q"><p>¿Cómo espera que sea su día?</p><div class="opt" data-k="dia_esperado" data-o="tranquilo:Tranquilo|normal:Normal|exigente:Exigente"></div></div>
+    <div class="q" id="ciclobox" hidden><p>Ciclo menstrual <span>Opcional</span></p><div class="opt" data-k="ciclo" data-o="menstruacion:Con la regla|1a_mitad:1.ª mitad del ciclo|2a_mitad:2.ª mitad del ciclo|nd:No sé / prefiero no decir"></div></div>
+    <p class="note">Si hubo varios sucesos, indique el más importante. Estas preguntas solo aparecen en la primera sesión de cada día.</p>
   </div>
 
   <button class="go" id="start" disabled>Empezar sesión</button>
@@ -293,20 +315,27 @@ function bag(name,n,w){const c=Array(n).fill(0);allRecs().filter(r=>r.ok).forEac
   const sc=c.map((x,i)=>x/((w&&w[i])||1)),m=Math.min(...sc),cand=sc.map((x,i)=>x===m?i:-1).filter(i=>i>=0);return cand[Math.floor(Math.random()*cand.length)]}
 async function fetchState(id){const url=API();if(!url)return;try{const r=await fetch(url+'?a=state&p='+encodeURIComponent(id));const j=await r.json();if(!j.ok||UID!==id)return;db.srv=j.rows||[];
   const used=new Set(db.fu||[]);db.srv.forEach(x=>String(x.textos||'').split(',').filter(Boolean).forEach(v=>used.add(+v)));db.fu=[...used].filter(v=>v<FACTS.length);
-  const t=today();if(!(db.sleep&&db.sleep[t])){const d=db.srv.find(x=>x.fecha===t&&x.hora_acostarse);if(d){db.sleep=db.sleep||{};
-    db.sleep[t]={bed:d.hora_acostarse,wake:d.hora_levantarse,es:d.estres_ayer,esq:d.estres_ayer_tipo,esh:d.estres_ayer_hora,esd:d.estres_ayer_min,rx:d.relax_ayer,rxq:d.relax_ayer_tipo,rxh:d.relax_ayer_hora,rxd:d.relax_ayer_min}}}
+  const t=today();if(!(db.sleep&&db.sleep[t])&&(j.dias||[]).includes(t)){db.sleep=db.sleep||{};db.sleep[t]={remoto:1}}
+  if(!db.perfil&&j.perfil)db.perfil={remoto:1};
   store(db);if(!$('#home').hidden){fillDays();sleepUI();check()}}catch(e){}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function draw(){return['E','C','R','N'][bag('q',4,[2,1,1,1])]}
 const today=()=>stamp(Date.now())[0];
 const needSleep=()=>!(db.sleep&&db.sleep[today()]);
-function sleepUI(){const n=needSleep();$('#sleepbox').hidden=!n;if(n){['bed','wake','esq','esh','esd','rxq','rxh','rxd'].forEach(id=>$('#'+id).value='')}}
+function sleepUI(){const n=needSleep();$('#sleepbox').hidden=!n;if(n){['bed','wake','esq','esh','esd','rxq','rxh','rxd','sintq','medq'].forEach(id=>$('#'+id).value='')}$('#perfilbox').hidden=!needProfile()}
+const needProfile=()=>!db.perfil;const ynT=(k,id)=>pre[k]==='no'||(pre[k]==='si'&&$('#'+id).value.trim());const clean=s=>String(s||'').trim().replace(/[;|\r\n]+/g,' ');
 const hrs=(b,w)=>{if(!b||!w)return'';const[a,c]=b.split(':').map(Number),[d,e]=w.split(':').map(Number);return(((d*60+e)-(a*60+c)+1440)%1440/60).toFixed(1)};
 const evOK=p=>pre['ev_'+(p==='es'?'estres':'relax')]==='no'||(pre['ev_'+(p==='es'?'estres':'relax')]==='si'&&$('#'+p+'q').value.trim()&&$('#'+p+'h').value&&$('#'+p+'d').value);
-function check(){$('#esdet').hidden=pre.ev_estres!=='si';$('#rxdet').hidden=pre.ev_relax!=='si';
-  $('#start').disabled=!(pre.estres_previo&&pre.cafeina&&pre.ejercicio&&(!needSleep()||($('#bed').value&&$('#wake').value&&evOK('es')&&evOK('rx'))))}
-['esq','esh','esd','rxq','rxh','rxd'].forEach(id=>{$('#'+id).addEventListener('input',check);$('#'+id).addEventListener('change',check)});
+function check(){$('#esdet').hidden=pre.ev_estres!=='si';$('#rxdet').hidden=pre.ev_relax!=='si';$('#sintdet').hidden=pre.sintomas!=='si';$('#meddet').hidden=pre.medicacion!=='si';
+  $('#p_meddet').hidden=pre.med_habitual!=='si';$('#p_enfdet').hidden=pre.enf_cr!=='si';$('#ciclobox').hidden=!((db.perfil?.sexo||pre.sexo)==='mujer');
+  const day=!needSleep()||($('#bed').value&&$('#wake').value&&evOK('es')&&evOK('rx')&&pre.sueno_calidad&&pre.despertares&&pre.alcohol_ayer&&pre.ejercicio_ayer&&ynT('sintomas','sintq')&&ynT('medicacion','medq')&&pre.dia_esperado);
+  const prof=!needProfile()||(+$('#p_edad').value>0&&pre.sexo&&pre.mano&&pre.muneca&&$('#p_foto').value&&ynT('med_habitual','p_medq')&&ynT('enf_cr','p_enfq')&&$('#p_caf').value&&pre.actividad);
+  $('#start').disabled=!(pre.estres_previo&&pre.cafeina&&pre.ejercicio&&day&&prof)}
+['esq','esh','esd','rxq','rxh','rxd','sintq','medq','p_edad','p_foto','p_medq','p_enfq','p_caf'].forEach(id=>{$('#'+id).addEventListener('input',check);$('#'+id).addEventListener('change',check)});
 $('#bed').addEventListener('input',check);$('#wake').addEventListener('input',check);
+document.querySelectorAll('#home .opt').forEach(el=>{const k=el.dataset.k,os=el.dataset.o.split('|').map(x=>x.split(':'));el.className='scale opts';
+  el.innerHTML=os.map(([v,l])=>`<button type="button" aria-pressed="false" data-y="${v}">${l}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pre[k]=b.dataset.y;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));check()})});
 document.querySelectorAll('#home .yn').forEach(el=>{const k=el.dataset.k;el.className='scale';el.style.setProperty('--n',2);
   el.innerHTML='<button type="button" aria-pressed="false" data-y="si">Sí</button><button type="button" aria-pressed="false" data-y="no">No</button>';
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pre[k]=b.dataset.y;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));check()})});
@@ -337,8 +366,8 @@ try{if(!API())$('#cfgwarn').hidden=false}catch(e){}
 
 /* panel */
 let unsub=null,rows=[];
-const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_tipo','Qué'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_tipo','Qué'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
-const XCOLS=['participante','sesion','condicion','combinacion','guion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_tipo','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_tipo','relax_ayer_hora','relax_ayer_min','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','textos','archivo'];
+const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_tipo','Qué'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_tipo','Qué'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['sueno_calidad','Sueño 1–5'],['alcohol_ayer','Alcohol ayer'],['sintomas','Síntomas'],['medicacion_hoy','Medicación'],['dia_esperado','Día esperado'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
+const XCOLS=['participante','sesion','condicion','combinacion','guion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_tipo','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_tipo','relax_ayer_hora','relax_ayer_min','sueno_calidad','despertares','alcohol_ayer','ejercicio_intenso_ayer','sintomas','sintomas_cual','medicacion_hoy','medicacion_cual','dia_esperado','ciclo_menstrual','edad','sexo','mano_dominante','muneca_pulsera','fototipo','medicacion_habitual','medicacion_habitual_cual','enfermedad_cv_resp','enfermedad_cual','cafeina_habitual','actividad_fisica','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','textos','archivo'];
 const wd=f=>{try{const d=new Date(f+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('es-ES',{weekday:'long'})}catch(e){return''}};
 const cell=v=>v==null?'':String(v).replace(/[;\r\n]+/g,' ');
 let AK='',ptimer=0;
@@ -420,10 +449,16 @@ async function start(){
   ttsH();
   try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}
   if(needSleep()){db.sleep=db.sleep||{};const g=(p,k)=>pre[k]==='si'?[$('#'+p+'h').value,$('#'+p+'d').value,$('#'+p+'q').value.trim().replace(/[;|\r\n]+/g,' ')]:['','',''];const[eh,ed,eq]=g('es','ev_estres'),[rh,rd,rq]=g('rx','ev_relax');
-    db.sleep[today()]={bed:$('#bed').value,wake:$('#wake').value,es:pre.ev_estres,esq:eq,esh:eh,esd:ed,rx:pre.ev_relax,rxq:rq,rxh:rh,rxd:rd};store(db)}
+    db.sleep[today()]={bed:$('#bed').value,wake:$('#wake').value,es:pre.ev_estres,esq:eq,esh:eh,esd:ed,rx:pre.ev_relax,rxq:rq,rxh:rh,rxd:rd,
+      sq:pre.sueno_calidad,desp:pre.despertares,alc:pre.alcohol_ayer,eja:pre.ejercicio_ayer,sint:pre.sintomas,sintq:pre.sintomas==='si'?clean($('#sintq').value):'',med:pre.medicacion,medq:pre.medicacion==='si'?clean($('#medq').value):'',dia:pre.dia_esperado,ciclo:pre.ciclo||''};store(db)}
+  if(needProfile()){db.perfil={edad:$('#p_edad').value,sexo:pre.sexo,mano:pre.mano,muneca:pre.muneca,fototipo:$('#p_foto').value,med:pre.med_habitual,medq:pre.med_habitual==='si'?clean($('#p_medq').value):'',
+      enf:pre.enf_cr,enfq:pre.enf_cr==='si'?clean($('#p_enfq').value):'',caf:$('#p_caf').value,act:pre.actividad,nuevo:1};store(db)}
+  st.perfil=db.perfil;
   const sl=db.sleep[today()];st.sleep=sl;
-  ev('inicio','sueno',{d:`hora_acostarse=${sl.bed}|hora_levantarse=${sl.wake}|horas_sueno=${hrs(sl.bed,sl.wake)}`});
-  ev('inicio','dia_anterior',{d:`estres=${sl.es??''}|estres_tipo=${sl.esq??''}|estres_hora=${sl.esh??''}|estres_min=${sl.esd??''}|relax=${sl.rx??''}|relax_tipo=${sl.rxq??''}|relax_hora=${sl.rxh??''}|relax_min=${sl.rxd??''}`});
+  if(!sl.remoto)ev('inicio','sueno',{d:`hora_acostarse=${sl.bed}|hora_levantarse=${sl.wake}|horas_sueno=${hrs(sl.bed,sl.wake)}`});
+  if(!sl.remoto)ev('inicio','dia_anterior',{d:`estres=${sl.es??''}|estres_tipo=${sl.esq??''}|estres_hora=${sl.esh??''}|estres_min=${sl.esd??''}|relax=${sl.rx??''}|relax_tipo=${sl.rxq??''}|relax_hora=${sl.rxh??''}|relax_min=${sl.rxd??''}`});
+  if(sl.sq)ev('inicio','dia_hoy',{d:`sueno_calidad=${sl.sq}|despertares=${sl.desp}|alcohol_ayer=${sl.alc}|ejercicio_intenso_ayer=${sl.eja}|sintomas=${sl.sint}|medicacion=${sl.med}|dia_esperado=${sl.dia}|ciclo=${sl.ciclo||''}`});
+  if(db.perfil.nuevo){ev('inicio','perfil',{d:`edad=${db.perfil.edad}|sexo=${db.perfil.sexo}|mano=${db.perfil.mano}|muneca=${db.perfil.muneca}|fototipo=${db.perfil.fototipo}|cafeina=${db.perfil.caf}|actividad=${db.perfil.act}`});delete db.perfil.nuevo;store(db)}
   ev('inicio','sesion_inicio',{d:`sesion=${n}|condicion=${KEY[cond]}|modo=${test?'prueba':'normal'}|estres_previo=${pre.estres_previo}|cafeina=${pre.cafeina}|ejercicio=${pre.ejercicio}`});
   $('#home').hidden=true;$('#run').hidden=false;window.scrollTo(0,0);
   const D=window.__RUTINA_D||{b:120,t:300,r:120,g:60};st.dur=D;
@@ -797,7 +832,11 @@ function finish(){
   const dt=t=>stamp(t).join(' ');const pt=k=>{const e=log.find(r=>r.fase===k&&r.evento==='fase_inicio');return e?dt(e.t):''};
   const rts=log.filter(r=>r.evento==='respuesta'&&r.rt!=='').map(r=>r.rt),sc0=st.score||{n:'',nok:''};
   const sum={basal_ini:pt('basal'),tarea_ini:pt('tarea'),valoracion_ini:pt('valoracion'),recuperacion_ini:pt('recuperacion'),resp12_ini:pt('resp12'),fin:dt(Date.now()),
-    estres_previo:pre.estres_previo??'',cafeina:pre.cafeina??'',ejercicio:pre.ejercicio??'',hora_acostarse:st.sleep?.bed??'',hora_levantarse:st.sleep?.wake??'',horas_sueno:hrs(st.sleep?.bed,st.sleep?.wake),estres_ayer:st.sleep?.es??'',estres_ayer_tipo:st.sleep?.esq??'',estres_ayer_hora:st.sleep?.esh??'',estres_ayer_min:st.sleep?.esd??'',relax_ayer:st.sleep?.rx??'',relax_ayer_tipo:st.sleep?.rxq??'',relax_ayer_hora:st.sleep?.rxh??'',relax_ayer_min:st.sleep?.rxd??'',resp_guiada_rpm:st.rpmG??'',combinacion:st.combo??'',valencia:st.r.valencia??'',activacion:st.r.activacion??'',estres_tarea:st.r.estres_tarea??'',
+    estres_previo:pre.estres_previo??'',cafeina:pre.cafeina??'',ejercicio:pre.ejercicio??'',hora_acostarse:st.sleep?.bed??'',hora_levantarse:st.sleep?.wake??'',horas_sueno:hrs(st.sleep?.bed,st.sleep?.wake),estres_ayer:st.sleep?.es??'',estres_ayer_tipo:st.sleep?.esq??'',estres_ayer_hora:st.sleep?.esh??'',estres_ayer_min:st.sleep?.esd??'',relax_ayer:st.sleep?.rx??'',relax_ayer_tipo:st.sleep?.rxq??'',relax_ayer_hora:st.sleep?.rxh??'',relax_ayer_min:st.sleep?.rxd??'',
+    sueno_calidad:st.sleep?.sq??'',despertares:st.sleep?.desp??'',alcohol_ayer:st.sleep?.alc??'',ejercicio_intenso_ayer:st.sleep?.eja??'',sintomas:st.sleep?.sint??'',sintomas_cual:st.sleep?.sintq??'',
+    medicacion_hoy:st.sleep?.med??'',medicacion_cual:st.sleep?.medq??'',dia_esperado:st.sleep?.dia??'',ciclo_menstrual:st.sleep?.ciclo??'',
+    edad:st.perfil?.edad??'',sexo:st.perfil?.sexo??'',mano_dominante:st.perfil?.mano??'',muneca_pulsera:st.perfil?.muneca??'',fototipo:st.perfil?.fototipo??'',medicacion_habitual:st.perfil?.med??'',
+    medicacion_habitual_cual:st.perfil?.medq??'',enfermedad_cv_resp:st.perfil?.enf??'',enfermedad_cual:st.perfil?.enfq??'',cafeina_habitual:st.perfil?.caf??'',actividad_fisica:st.perfil?.act??'',resp_guiada_rpm:st.rpmG??'',combinacion:st.combo??'',valencia:st.r.valencia??'',activacion:st.r.activacion??'',estres_tarea:st.r.estres_tarea??'',
     ensayos:sc0.n,aciertos:sc0.nok,acierto_pct:sc0.n?Math.round(100*sc0.nok/sc0.n):'',rt_medio_ms:rts.length?Math.round(rts.reduce((a,b)=>a+b,0)/rts.length):''};
   {const blk=[];let cb=null;for(const r of log){if(r.evento==='bloque'){cb={t:String(r.d).split('|')[1],ini:dt(r.t),n:0,ok:0,to:0,rt:[]};blk.push(cb)}else if(cb&&r.fase==='tarea'&&r.evento==='respuesta'){cb.n++;if(r.c===1)cb.ok++;if(String(r.d).startsWith('tiempo_agotado'))cb.to++;else if(r.rt!=='')cb.rt.push(+r.rt)}}
     sum.fallos=sc0.n===''?'':sc0.n-sc0.nok;sum.duracion_s=Math.round((Date.now()-st.t0)/1000);sum.t0_epoch_ms=st.t0;sum.tiempos_agotados=blk.reduce((a,b)=>a+b.to,0);sum.reinicios_serie=log.filter(r=>r.evento==='reinicio_serie').length;{const s=log.find(r=>r.evento==='estimulo'&&String(r.d).startsWith('serie|'));const m=s&&String(s.d).match(/actual=(\d+)\|resta=(\d+)/);sum.serie_inicio=m?m[1]:'';sum.serie_resta=m?m[2]:''}
@@ -824,7 +863,7 @@ function finish(){
   $('#sum').innerHTML=items.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
 }
 $('#again').addEventListener('click',()=>{$('#end').hidden=true;$('#home').hidden=false;
-  delete pre.estres_previo;delete pre.cafeina;delete pre.ejercicio;delete pre.ev_estres;delete pre.ev_relax;document.querySelectorAll('#home .scale button').forEach(x=>x.setAttribute('aria-pressed','false'));fillDays();hist();sleepUI();check();window.scrollTo(0,0)});
+  delete pre.estres_previo;delete pre.cafeina;delete pre.ejercicio;delete pre.ev_estres;delete pre.ev_relax;['sueno_calidad','despertares','alcohol_ayer','ejercicio_ayer','sintomas','medicacion','dia_esperado','ciclo'].forEach(k=>delete pre[k]);document.querySelectorAll('#home .scale button').forEach(x=>x.setAttribute('aria-pressed','false'));fillDays();hist();sleepUI();check();window.scrollTo(0,0)});
 }
 </script>
 </body></html>
