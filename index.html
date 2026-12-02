@@ -749,14 +749,16 @@ async function loadClip(k){if(!audio)return null;if(abuf[k])return abuf[k];try{c
 function playClip(k,dest,hold){return new Promise(async res=>{const b=await loadClip(k);if(!b){res(false);return}const s=audio.createBufferSource();s.buffer=b;s.connect(dest||audio.destination);hold&&hold(s);s.onended=()=>res(true);s.start();setTimeout(()=>res(true),(b.duration+1)*1000)})}
 function voice(o={}){let off=false,t=null,blocked=false,cur=null;ttsH().then(x=>t=x);
   return{async say(text,clip){if(off||blocked)return;
+      if(clip&&audio&&await playClip(clip,o.dest,s=>cur=s))return;
+      if(off)return;
       if(t){try{await t.speak(text,{voice:o.tv||'airy',rate:o.trate||1,language:'es'});return}catch(e){const c=e&&e.code;if(c==='not_granted'){blocked=true;return}if(c==='stopped'||off)return}}
       const gv=goodVoice();if(gv){await ssSay(text,gv,o);return}
-      if(clip&&audio&&await playClip(clip,o.dest,s=>cur=s))return;
       if(window.speechSynthesis)await ssSay(text,anyEs(),o)},
     stop(){off=true;try{t&&t.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}}}}
 function breath(stage,kind){
   const nat=kind==='N',IN=3000,EX=4500,SS=SCN[nat?'N':'R'],gv=nat?0:bag('bV',3);if(!nat){st.guion=gv+1;ev('tarea','guion',{d:'version='+(gv+1)})}
   const per=Math.max(1,(st.dur?.t||300)/5)*1000;
+  if(!nat)GUIDES[gv].forEach((L,i)=>L.forEach((_,k)=>loadClip(`${GPRE[gv]}${i}_${k}`)));
   stage.innerHTML=`<div class="breath full">${SS.map((s,i)=>`<div class="scene${i?'':' on'}"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[s.f].s()}</svg>${s.v?`<video class="media" src="${s.v}" muted playsinline loop preload="auto"></video>`:`<img class="media kb" src="${s.i}" alt="">`}</div>`).join('')}
     <button class="xq" id="xq" aria-label="Interrumpir">×</button></div>`;
   $('#xq').addEventListener('click',()=>$('#abort').click());
@@ -767,7 +769,6 @@ function breath(stage,kind){
   const show=i=>{scn=i;if(olas){const t=audio.currentTime,q=olas.g.gain;q.cancelScheduledValues(t);q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(SS[i].n==='Playa tranquila'?.35:0,t+4)}nq=nq.filter(x=>x.s==null||x.s===i);sc.forEach((x,j)=>{x.classList.toggle('on',j===i);const v=x.querySelector('video');if(v){if(j===i){try{v.currentTime=0;const p=v.play();p&&p.catch(()=>{})}catch(e){}}else setTimeout(()=>{if(!x.classList.contains('on'))try{v.pause()}catch(e){}},4500)}});
     ev('tarea','escena',{d:SS[i].n});
     if(!nat){const L=GUIDES[gv][i],gap=(per-3000)/L.length;L.forEach((ln,k)=>ntm.push(setTimeout(()=>say(ln,'escena'+(i+1)+'_frase'+(k+1),`${GPRE[gv]}${i}_${k}`,i),1500+k*gap)))}};show(0);
-  if(nat)ntm.push(setTimeout(()=>say('Respire lento y profundo, siguiendo el sonido del viento: entra despacio, y sale despacio.','intro_naturaleza','intro_nat'),1200));
   let idx=0;si=setInterval(()=>{idx=(idx+1)%SS.length;show(idx)},per);
   let next=t0;
   const step=()=>{if(!alive)return;const up=k%2===0,d=up?IN:EX;m.breath(up,d/1000);
