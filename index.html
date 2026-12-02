@@ -189,6 +189,7 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
   </div>
 
   <button class="go" id="start" disabled>Empezar sesión</button>
+  <p class="msg" id="missing" style="color:var(--hot)"></p>
   <div class="now"><span>Fecha y hora de este dispositivo</span><b class="mono" id="now">--:--:--</b></div>
   <p class="note">Estructura: lectura 2 min, tarea 5 min, valoración (unos 30 s), recuperación 2 min y 1 min de respiración guiada. Unos 11 minutos en total.</p>
 
@@ -244,6 +245,26 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
     </div>
     <div class="btns"><button class="go" id="pxs" style="flex:1 1 200px;margin:0">Descargar resumen CSV</button><button class="ghost" id="pxe">Descargar eventos CSV</button><button class="ghost" id="pxb">Descargar bloques CSV</button><button class="ghost" id="pxc">Copiar resumen</button></div>
     <p class="msg" id="pmsg"></p>
+  </div>
+  <div class="box">
+    <h2>Configuración del experimento</h2>
+    <p class="note" style="margin:0 0 10px">Define qué protocolos y tareas se aplican a <b>todos</b> los participantes a partir de su próxima sesión. Cada sesión guarda el nombre de la versión, para poder separar los datos en el análisis. Las duraciones no cambian.</p>
+    <label class="f" for="cver">Nombre de la versión</label><input type="text" id="cver" maxlength="40" placeholder="p. ej. v1 completo" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px">
+    <p style="margin:14px 0 4px;font-weight:600">Protocolos</p>
+    <div id="cprot" style="display:flex;flex-wrap:wrap;gap:2px 18px">
+      <label class="chk"><input type="checkbox" value="E"> Estrés progresivo</label><label class="chk"><input type="checkbox" value="C"> Control</label>
+      <label class="chk"><input type="checkbox" value="R"> Relajación guiada por voz</label><label class="chk"><input type="checkbox" value="N"> Relajación con naturaleza</label></div>
+    <p style="margin:12px 0 4px;font-weight:600">Tareas de estrés <span class="note" style="font-weight:400">(hasta 3 por sesión; la resta en serie siempre al final)</span></p>
+    <div id="cest" style="display:flex;flex-wrap:wrap;gap:2px 18px">
+      <label class="chk"><input type="checkbox" value="0"> Colores (Stroop)</label><label class="chk"><input type="checkbox" value="1"> Cálculo</label>
+      <label class="chk"><input type="checkbox" value="2"> Cálculo difícil</label><label class="chk"><input type="checkbox" value="3"> Resta en serie (TSST)</label></div>
+    <p style="margin:12px 0 4px;font-weight:600">Tareas de control <span class="note" style="font-weight:400">(hasta 3 por sesión)</span></p>
+    <div id="cctl" style="display:flex;flex-wrap:wrap;gap:2px 18px">
+      <label class="chk"><input type="checkbox" value="0"> Colores sin tiempo</label><label class="chk"><input type="checkbox" value="1"> Sumas y restas</label>
+      <label class="chk"><input type="checkbox" value="2"> Cuadros de color</label><label class="chk"><input type="checkbox" value="3"> Palabras</label></div>
+    <p class="note" id="cprev" style="margin:10px 0 0"></p>
+    <div class="btns"><button class="go" id="csave" style="flex:1 1 220px;margin:0">Guardar configuración</button><button class="ghost" id="cdef">Volver a la configuración completa</button></div>
+    <p class="msg" id="cmsg"></p>
   </div>
   <div class="box">
     <h2>Reiniciar este dispositivo</h2>
@@ -319,18 +340,31 @@ async function fetchState(id){const url=API();if(!url)return;try{const r=await f
   if(!db.perfil&&j.perfil)db.perfil={remoto:1};
   store(db);if(!$('#home').hidden){fillDays();sleepUI();check()}}catch(e){}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function draw(){return['E','C','R','N'][bag('q',4,[2,1,1,1])]}
+function draw(){const P=CFG().prot,W={E:2,C:1,R:1,N:1},c=P.map(()=>0);allRecs().filter(r=>r.ok).forEach(r=>{const i=P.indexOf(r.cond);if(i>=0)c[i]++});
+  const sc=c.map((x,i)=>x/W[P[i]]),m=Math.min(...sc),cand=P.filter((p,i)=>sc[i]===m);return cand[Math.floor(Math.random()*cand.length)]}
+function combos(a,k){const out=[],cur=[];const rec=i=>{if(cur.length===k){out.push(cur.slice());return}for(let j=i;j<a.length;j++){cur.push(a[j]);rec(j+1);cur.pop()}};rec(0);return out}
+function stressOptions(c){c=c||CFG();const S=[...new Set(c.est)].sort((a,b)=>a-b),k=Math.min(3,S.length);if(!k)return[[3]];
+  if(S.includes(3))return combos(S.filter(x=>x!==3),k-1).map(x=>x.concat(3));return combos(S,k)}
+function ctrlOptions(c){c=c||CFG();const C=[...new Set(c.ctl)].sort((a,b)=>a-b);return C.length?combos(C,Math.min(3,C.length)):[[1]]}
+function pickBalanced(opts,keyOf,recKey){const c=opts.map(()=>0);allRecs().filter(r=>r.ok).forEach(r=>{const k=recKey(r);const i=opts.findIndex(o=>keyOf(o)===k);if(i>=0)c[i]++});
+  const m=Math.min(...c),cand=opts.filter((o,i)=>c[i]===m);return cand[Math.floor(Math.random()*cand.length)]}
 const today=()=>stamp(Date.now())[0];
-const needSleep=()=>!(db.sleep&&db.sleep[today()]);
+let TESTSET=null;
+const needSleep=()=>!TESTSET&&!(db.sleep&&db.sleep[today()]);
 function sleepUI(){const n=needSleep();$('#sleepbox').hidden=!n;if(n){['bed','wake','esq','esh','esd','rxq','rxh','rxd','sintq','medq'].forEach(id=>$('#'+id).value='')}$('#perfilbox').hidden=!needProfile()}
-const needProfile=()=>!db.perfil;const ynT=(k,id)=>pre[k]==='no'||(pre[k]==='si'&&$('#'+id).value.trim());const clean=s=>String(s||'').trim().replace(/[;|\r\n]+/g,' ');
+const needProfile=()=>!TESTSET&&!db.perfil;const ynT=(k,id)=>pre[k]==='no'||(pre[k]==='si'&&$('#'+id).value.trim());const clean=s=>String(s||'').trim().replace(/[;|\r\n]+/g,' ');
 const hrs=(b,w)=>{if(!b||!w)return'';const[a,c]=b.split(':').map(Number),[d,e]=w.split(':').map(Number);return(((d*60+e)-(a*60+c)+1440)%1440/60).toFixed(1)};
 const evOK=p=>pre['ev_'+(p==='es'?'estres':'relax')]==='no'||(pre['ev_'+(p==='es'?'estres':'relax')]==='si'&&$('#'+p+'q').value.trim()&&$('#'+p+'h').value&&$('#'+p+'d').value);
 function check(){$('#esdet').hidden=pre.ev_estres!=='si';$('#rxdet').hidden=pre.ev_relax!=='si';$('#sintdet').hidden=pre.sintomas!=='si';$('#meddet').hidden=pre.medicacion!=='si';
   $('#p_meddet').hidden=pre.med_habitual!=='si';$('#p_enfdet').hidden=pre.enf_cr!=='si';$('#ciclobox').hidden=!((db.perfil?.sexo||pre.sexo)==='mujer');
-  const day=!needSleep()||($('#bed').value&&$('#wake').value&&evOK('es')&&evOK('rx')&&pre.sueno_calidad&&pre.despertares&&pre.alcohol_ayer&&pre.ejercicio_ayer&&ynT('sintomas','sintq')&&ynT('medicacion','medq')&&pre.dia_esperado);
-  const prof=!needProfile()||(+$('#p_edad').value>0&&pre.sexo&&pre.mano&&pre.muneca&&$('#p_foto').value&&ynT('med_habitual','p_medq')&&ynT('enf_cr','p_enfq')&&$('#p_caf').value&&pre.actividad);
-  $('#start').disabled=!(pre.estres_previo&&pre.cafeina&&pre.ejercicio&&day&&prof)}
+  const miss=[],need=(ok,l)=>{if(!ok)miss.push(l)};
+  if(needProfile()){need(+$('#p_edad').value>0,'edad');need($('#p_foto').value,'tono de piel');need(pre.sexo,'sexo');need(pre.mano,'mano dominante');need(pre.muneca,'muñeca de la pulsera');
+    need(ynT('med_habitual','p_medq'),'medicación habitual'+(pre.med_habitual==='si'?' (¿cuál?)':''));need(ynT('enf_cr','p_enfq'),'enfermedad del corazón o respiratoria'+(pre.enf_cr==='si'?' (¿cuál?)':''));need($('#p_caf').value,'bebidas con cafeína');need(pre.actividad,'actividad física')}
+  need(pre.estres_previo,'estrés ahora');need(pre.cafeina,'cafeína en la última hora');need(pre.ejercicio,'ejercicio en la última hora');
+  if(needSleep()){need($('#bed').value,'hora de acostarse');need($('#wake').value,'hora de levantarse');need(evOK('es'),'suceso estresante de ayer'+(pre.ev_estres==='si'?' (qué, hora y duración)':''));
+    need(evOK('rx'),'situación relajante de ayer'+(pre.ev_relax==='si'?' (qué, hora y duración)':''));need(pre.sueno_calidad,'cómo durmió');need(pre.despertares,'si se despertó');need(pre.alcohol_ayer,'alcohol ayer');
+    need(pre.ejercicio_ayer,'ejercicio intenso ayer');need(ynT('sintomas','sintq'),'síntomas'+(pre.sintomas==='si'?' (¿cuál?)':''));need(ynT('medicacion','medq'),'medicamento hoy'+(pre.medicacion==='si'?' (¿cuál?)':''));need(pre.dia_esperado,'cómo espera su día')}
+  $('#start').disabled=miss.length>0;$('#missing').textContent=miss.length?'Falta responder: '+miss.join(', ')+'.':''}
 ['esq','esh','esd','rxq','rxh','rxd','sintq','medq','p_edad','p_foto','p_medq','p_enfq','p_caf'].forEach(id=>{$('#'+id).addEventListener('input',check);$('#'+id).addEventListener('change',check)});
 $('#bed').addEventListener('input',check);$('#wake').addEventListener('input',check);
 document.querySelectorAll('#home .opt').forEach(el=>{const k=el.dataset.k,os=el.dataset.o.split('|').map(x=>x.split(':'));el.className='scale opts';
@@ -339,12 +373,12 @@ document.querySelectorAll('#home .opt').forEach(el=>{const k=el.dataset.k,os=el.
 document.querySelectorAll('#home .yn').forEach(el=>{const k=el.dataset.k;el.className='scale';el.style.setProperty('--n',2);
   el.innerHTML='<button type="button" aria-pressed="false" data-y="si">Sí</button><button type="button" aria-pressed="false" data-y="no">No</button>';
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pre[k]=b.dataset.y;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));check()})});
-function enter(id){UID=id;LS='rutina_pulsera_v3_'+id;db=load();$('#who').textContent=id;$('#login').hidden=true;$('#home').hidden=false;fillDays();hist();sleepUI();check();resync();fetchState(id)}
+function enter(id){UID=id;LS='rutina_pulsera_v3_'+id;db=load();$('#who').textContent=id;$('#login').hidden=true;$('#home').hidden=false;fillDays();hist();sleepUI();check();resync();fetchState(id);getCfg().then(c=>{if(c&&UID===id){db.cfg=c;store(db)}})}
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lid').value.trim().toUpperCase(),pw=$('#lpw').value;
   let ok=false;try{const hsh=await sha(id+':'+pw);ok=id==='ADMIN'?hsh===ADMIN:!!USERS[id]&&hsh===USERS[id]}catch(x){$('#lmsg').textContent='Este navegador no permite comprobar la contraseña.';return}
   if(!ok){$('#lmsg').textContent='Identificador o contraseña incorrectos.';return}
   try{sessionStorage.setItem('rutina_uid',id);if(id==='ADMIN'){AK=pw;sessionStorage.setItem('rutina_ak',pw)}}catch(x){}if(id==='ADMIN')AK=pw;$('#lpw').value='';$('#lmsg').textContent='';id==='ADMIN'?openPanel():enter(id)});
-const out=()=>{clearInterval(ptimer);AK='';try{sessionStorage.removeItem('rutina_uid');sessionStorage.removeItem('rutina_ak')}catch(x){}UID='';$('#home').hidden=true;$('#panel').hidden=true;$('#login').hidden=false};
+const out=()=>{TESTSET=null;clearInterval(ptimer);AK='';try{sessionStorage.removeItem('rutina_uid');sessionStorage.removeItem('rutina_ak')}catch(x){}UID='';$('#home').hidden=true;$('#panel').hidden=true;$('#login').hidden=false};
 $('#logout').addEventListener('click',out);$('#plogout').addEventListener('click',out);
 
 /* base de datos compartida */
@@ -366,8 +400,8 @@ try{if(!API())$('#cfgwarn').hidden=false}catch(e){}
 
 /* panel */
 let unsub=null,rows=[];
-const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_tipo','Qué'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_tipo','Qué'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['sueno_calidad','Sueño 1–5'],['alcohol_ayer','Alcohol ayer'],['sintomas','Síntomas'],['medicacion_hoy','Medicación'],['dia_esperado','Día esperado'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
-const XCOLS=['participante','sesion','condicion','combinacion','guion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_tipo','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_tipo','relax_ayer_hora','relax_ayer_min','sueno_calidad','despertares','alcohol_ayer','ejercicio_intenso_ayer','sintomas','sintomas_cual','medicacion_hoy','medicacion_cual','dia_esperado','ciclo_menstrual','edad','sexo','mano_dominante','muneca_pulsera','fototipo','medicacion_habitual','medicacion_habitual_cual','enfermedad_cv_resp','enfermedad_cual','cafeina_habitual','actividad_fisica','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','textos','archivo'];
+const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['version','Versión'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_tipo','Qué'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_tipo','Qué'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['sueno_calidad','Sueño 1–5'],['alcohol_ayer','Alcohol ayer'],['sintomas','Síntomas'],['medicacion_hoy','Medicación'],['dia_esperado','Día esperado'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
+const XCOLS=['participante','sesion','version','condicion','combinacion','guion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_tipo','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_tipo','relax_ayer_hora','relax_ayer_min','sueno_calidad','despertares','alcohol_ayer','ejercicio_intenso_ayer','sintomas','sintomas_cual','medicacion_hoy','medicacion_cual','dia_esperado','ciclo_menstrual','edad','sexo','mano_dominante','muneca_pulsera','fototipo','medicacion_habitual','medicacion_habitual_cual','enfermedad_cv_resp','enfermedad_cual','cafeina_habitual','actividad_fisica','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','textos','archivo'];
 const wd=f=>{try{const d=new Date(f+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('es-ES',{weekday:'long'})}catch(e){return''}};
 const cell=v=>v==null?'':String(v).replace(/[;\r\n]+/g,' ');
 let AK='',ptimer=0;
@@ -380,7 +414,7 @@ async function loadRows(){const url=API();if(!url){$('#pst').textContent='Falta 
 function showCap(u,l){const b=$('#pcap');if(!u||!l){b.hidden=true;return}const p=Math.min(100,100*u/l),c=p>=85?'var(--hot)':p>=70?'#e0a800':'var(--ok)';b.hidden=false;
   b.innerHTML=`<div class="pl"><b>Capacidad de la hoja de Google</b><b class="mono">${p.toFixed(1)} %</b></div><div class="meter" style="height:12px"><i style="width:${p}%;background:${c}"></i></div>
   <p class="note" style="margin:6px 0 0">${(u/1e6).toFixed(2).replace('.',',')} de ${(l/1e6).toFixed(0)} millones de celdas.${p>=70?' <b style="color:'+c+'">Se está llenando: descargue los CSV y vacíe las filas de la pestaña «eventos» (deje la fila 1), o cree una hoja nueva.</b>':''}</p>`}
-async function openPanel(){$('#login').hidden=true;$('#home').hidden=true;$('#panel').hidden=false;fillReset();
+async function openPanel(){$('#login').hidden=true;$('#home').hidden=true;$('#panel').hidden=false;fillReset();getCfg().then(c=>{if(c)fillCfgForm(c);else{$('#cmsg').textContent='No se pudo leer la configuración actual.';fillCfgForm(DEFCFG)}});
   if(!AK){try{AK=sessionStorage.getItem('rutina_ak')||''}catch(e){}}
   $('#pst').textContent='Cargando datos…';await loadRows();clearInterval(ptimer);ptimer=setInterval(loadRows,30000)}
 const evCache={};
@@ -411,6 +445,27 @@ $('#pusers').addEventListener('click',async e=>{const b=e.target.closest('[data-
 const BH=['participante','sesion','condicion','combinacion','tipo','completa','fecha','dia_semana','bloque','tarea','inicio','ensayos','aciertos','fallos','rt_medio_ms','estres_tarea'];
 function blkCSV(v){const out=[];v.forEach(r=>[1,2,3].forEach(i=>{if(!r['b'+i+'_tarea'])return;out.push([r.participante,r.sesion,r.condicion,r.combinacion,r.tipo,r.completa,r.fecha,r.dia_semana,i,r['b'+i+'_tarea'],r['b'+i+'_ini'],r['b'+i+'_ensayos'],r['b'+i+'_aciertos'],r['b'+i+'_fallos'],r['b'+i+'_rt_medio_ms'],r.estres_tarea].map(cell).join(';'))}));return BH.join(';')+'\n'+out.join('\n')+'\n'}
 function lsKeys(){const k=[];try{for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x&&x.startsWith('rutina_pulsera_v3_'))k.push(x)}}catch(e){}return k}
+/* configuración del experimento (se guarda en la hoja de Google y la leen todos los participantes) */
+const DEFCFG={version:'v1 completo',prot:['E','C','R','N'],est:[0,1,2,3],ctl:[0,1,2,3]};
+function okCfg(c){return c&&Array.isArray(c.prot)&&c.prot.length&&Array.isArray(c.est)&&Array.isArray(c.ctl)}
+const CFG=()=>okCfg(db&&db.cfg)?db.cfg:(okCfg(window.__CFG)?window.__CFG:DEFCFG);
+async function getCfg(){const url=API();if(!url)return null;try{const r=await fetch(url+'?a=config');const j=await r.json();return j.ok&&okCfg(j.config)?j.config:DEFCFG}catch(e){return null}}
+const nm={E:'estrés',C:'control',R:'relajación con voz',N:'relajación con naturaleza'};
+function readCfgForm(){const v=s=>[...document.querySelectorAll(s+' input:checked')].map(x=>x.value);return{version:$('#cver').value.trim()||'sin nombre',prot:v('#cprot'),est:v('#cest').map(Number),ctl:v('#cctl').map(Number)}}
+function previewCfg(){const c=readCfgForm();let t='';
+  if(!c.prot.length)t='Marque al menos un protocolo.';
+  else if(c.prot.includes('E')&&!c.est.length)t='Marque al menos una tarea de estrés.';
+  else if(c.prot.includes('C')&&!c.ctl.length)t='Marque al menos una tarea de control.';
+  else{const ns=c.prot.includes('E')?Math.min(3,c.est.length):0,nc=c.prot.includes('C')?Math.min(3,c.ctl.length):0;
+    t='Se aplicará: '+c.prot.map(p=>nm[p]).join(', ')+'.'+(ns?` Estrés: ${ns} tarea(s) por sesión, ${stressOptions(c).length} combinación(es).`:'')+(nc?` Control: ${nc} tarea(s) por sesión, ${ctrlOptions(c).length} combinación(es).`:'')}
+  $('#cprev').textContent=t;$('#csave').disabled=t.startsWith('Marque');return!t.startsWith('Marque')}
+function fillCfgForm(c){$('#cver').value=c.version||'';[['#cprot',c.prot],['#cest',c.est.map(String)],['#cctl',c.ctl.map(String)]].forEach(([s,a])=>document.querySelectorAll(s+' input').forEach(x=>x.checked=a.includes(x.value)));previewCfg()}
+['#cprot','#cest','#cctl'].forEach(s=>$(s).addEventListener('change',previewCfg));
+$('#cdef').addEventListener('click',()=>{fillCfgForm(DEFCFG);$('#cmsg').textContent='Pulse «Guardar configuración» para aplicarla.'});
+$('#csave').addEventListener('click',async()=>{if(!previewCfg())return;const c=readCfgForm();$('#cmsg').textContent='Guardando…';
+  try{const r=await fetch(API(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({k:AK,config:c})});const j=await r.json();
+    $('#cmsg').textContent=j.ok?`Guardada «${c.version}». Se aplica a todos desde su próxima sesión.`:(j.error==='clave'?'La clave de administrador no coincide con la del script.':'No se pudo guardar: '+(j.error||''))}
+  catch(e){$('#cmsg').textContent='No se pudo conectar con la hoja de Google.'}});
 function fillReset(){const s=$('#rsu'),ks=lsKeys().map(k=>k.replace('rutina_pulsera_v3_',''));s.innerHTML='<option value="">Todos los de este dispositivo ('+ks.length+')</option>'+ks.sort().map(u=>`<option>${esc(u)}</option>`).join('')}
 let rsArm=0;
 $('#rsb').addEventListener('click',()=>{const u=$('#rsu').value,ks=lsKeys().filter(k=>!u||k==='rutina_pulsera_v3_'+u);
@@ -442,8 +497,8 @@ $('#abort').addEventListener('click',()=>{st.aborted=true;ev(st.phase,'interrupc
 document.addEventListener('visibilitychange',()=>{if(st.running)ev(st.phase,document.hidden?'pantalla_oculta':'pantalla_visible')});
 
 async function start(){
-  const test=false,n=nextN(),cond=test?'ASCR'[Math.floor(Math.random()*4)]:draw();store(db);
-  st={n,cond,test,r:{},running:true,phase:'inicio',t0:Date.now()};log=[];
+  const test=!!TESTSET,n=nextN(),cond=test?TESTSET[Math.floor(Math.random()*TESTSET.length)]:draw();store(db);
+  st={n,cond,test,version:CFG().version,r:{},running:true,phase:'inicio',t0:Date.now()};log=[];
   try{audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
   ttsH();
@@ -454,16 +509,16 @@ async function start(){
   if(needProfile()){db.perfil={edad:$('#p_edad').value,sexo:pre.sexo,mano:pre.mano,muneca:pre.muneca,fototipo:$('#p_foto').value,med:pre.med_habitual,medq:pre.med_habitual==='si'?clean($('#p_medq').value):'',
       enf:pre.enf_cr,enfq:pre.enf_cr==='si'?clean($('#p_enfq').value):'',caf:$('#p_caf').value,act:pre.actividad,nuevo:1};store(db)}
   st.perfil=db.perfil;
-  const sl=db.sleep[today()];st.sleep=sl;
+  const sl=(db.sleep&&db.sleep[today()])||{remoto:1};st.sleep=sl;
   if(!sl.remoto)ev('inicio','sueno',{d:`hora_acostarse=${sl.bed}|hora_levantarse=${sl.wake}|horas_sueno=${hrs(sl.bed,sl.wake)}`});
   if(!sl.remoto)ev('inicio','dia_anterior',{d:`estres=${sl.es??''}|estres_tipo=${sl.esq??''}|estres_hora=${sl.esh??''}|estres_min=${sl.esd??''}|relax=${sl.rx??''}|relax_tipo=${sl.rxq??''}|relax_hora=${sl.rxh??''}|relax_min=${sl.rxd??''}`});
   if(sl.sq)ev('inicio','dia_hoy',{d:`sueno_calidad=${sl.sq}|despertares=${sl.desp}|alcohol_ayer=${sl.alc}|ejercicio_intenso_ayer=${sl.eja}|sintomas=${sl.sint}|medicacion=${sl.med}|dia_esperado=${sl.dia}|ciclo=${sl.ciclo||''}`});
-  if(db.perfil.nuevo){ev('inicio','perfil',{d:`edad=${db.perfil.edad}|sexo=${db.perfil.sexo}|mano=${db.perfil.mano}|muneca=${db.perfil.muneca}|fototipo=${db.perfil.fototipo}|cafeina=${db.perfil.caf}|actividad=${db.perfil.act}`});delete db.perfil.nuevo;store(db)}
+  if(db.perfil?.nuevo){ev('inicio','perfil',{d:`edad=${db.perfil.edad}|sexo=${db.perfil.sexo}|mano=${db.perfil.mano}|muneca=${db.perfil.muneca}|fototipo=${db.perfil.fototipo}|cafeina=${db.perfil.caf}|actividad=${db.perfil.act}`});delete db.perfil.nuevo;store(db)}
   ev('inicio','sesion_inicio',{d:`sesion=${n}|condicion=${KEY[cond]}|modo=${test?'prueba':'normal'}|estres_previo=${pre.estres_previo}|cafeina=${pre.cafeina}|ejercicio=${pre.ejercicio}`});
   $('#home').hidden=true;$('#run').hidden=false;window.scrollTo(0,0);
   const D=window.__RUTINA_D||{b:120,t:300,r:120,g:60};st.dur=D;
   const noisy=f=>s=>{const stop=f(s),nz=stressSnd();return()=>{stop();nz.stop()}};
-  const T={E:s=>{const nz=stressSnd(),combo=stressCombo(),lv=combo.length===2?[0,2]:[0,1,2];st.combo=combo.map(c=>c.k).join('+');ev('tarea','combinacion',{d:st.combo});
+  const T={E:s=>{const nz=stressSnd(),combo=stressCombo(),lv=[[2],[0,2],[0,1,2]][combo.length-1];st.combo=combo.map(c=>c.k).join('+');ev('tarea','combinacion',{d:st.combo});
       const stop=blocks(s,combo.map((c,i)=>({n:c.k+'|ruido_'+['bajo','medio','alto'][lv[i]],t:c.t,lv:lv[i],sub:['Empezamos.','Más difícil y con más ruido.','Nivel máximo: más rápido y más ruido.'][i],m:x=>{nz.level(lv[i]);return c.m(x)}})));return()=>{stop();nz.stop()}},
     C:s=>{const combo=ctrlCombo();st.combo=combo.map(c=>c.k).join('+');ev('tarea','combinacion',{d:st.combo});return blocks(s,combo.map((c,i)=>({n:c.k,t:c.t,m:c.m})))},
     A:noisy(s=>arith(s,false)),S:noisy(stroop),R:s=>breath(s,'R'),N:s=>breath(s,'N')}[cond];
@@ -553,10 +608,10 @@ function arith(stage,easy,hard){return runner(stage,{easy,lim:hard?4500:6000,lvl
 const COL=[['rojo','#d62828'],['verde','#2a9d3f'],['azul','#2b59c3'],['amarillo','#d4a300']];
 /* tareas de estrés, de menos a más estresante; cada sesión usa 2 de las 3 primeras al azar, en ese orden, y termina siempre con la resta en serie */
 const STRESS=[{k:'stroop',t:'Colores',m:x=>stroop(x)},{k:'aritmetica',t:'Cálculo',m:x=>arith(x,false)},{k:'aritmetica_dificil',t:'Cálculo difícil',m:x=>arith(x,false,true)},{k:'resta_serie_tsst',t:'Resta en serie',m:x=>serial(x)}];
-function stressCombo(){const idx=[0,1,2];const drop=bag('bE',3);return idx.filter(i=>i!==drop).concat(3).map(i=>STRESS[i])}
+function stressCombo(){return pickBalanced(stressOptions(),o=>o.map(i=>STRESS[i].k).join('+'),r=>r.cond==='E'?String(r.combinacion||''):'').map(i=>STRESS[i])}
 /* control: 3 de 4 tareas fáciles, sin tiempo límite, sin ruido y sin avisos de error */
 const CTRL=[{k:'stroop_sin_tiempo',t:'Colores',m:x=>stroop(x,true)},{k:'sumas_restas_sencillas',t:'Sumas y restas',m:x=>arith(x,true)},{k:'detectar_color',t:'Cuadros de color',m:x=>detect(x)},{k:'clasificar_palabras',t:'Palabras',m:x=>classify(x)}];
-function ctrlCombo(){const drop=bag('bC',4);return shuffle([0,1,2,3].filter(i=>i!==drop)).map(i=>CTRL[i])}
+function ctrlCombo(){const key=s=>s.split('+').sort().join('+');return shuffle(pickBalanced(ctrlOptions(),o=>key(o.map(i=>CTRL[i].k).join('+')),r=>r.cond==='C'?key(String(r.combinacion||'')):'').slice()).map(i=>CTRL[i])}
 const VCOL=[['azules','#2b59c3'],['rojos','#d62828'],['verdes','#2a9d3f'],['amarillos','#e0b000'],['morados','#8e44ad']];
 const VSING=['azul','rojo','verde','amarillo','morado'];
 function detect(stage){
@@ -842,7 +897,7 @@ function finish(){
     sum.fallos=sc0.n===''?'':sc0.n-sc0.nok;sum.duracion_s=Math.round((Date.now()-st.t0)/1000);sum.t0_epoch_ms=st.t0;sum.tiempos_agotados=blk.reduce((a,b)=>a+b.to,0);sum.reinicios_serie=log.filter(r=>r.evento==='reinicio_serie').length;{const s=log.find(r=>r.evento==='estimulo'&&String(r.d).startsWith('serie|'));const m=s&&String(s.d).match(/actual=(\d+)\|resta=(\d+)/);sum.serie_inicio=m?m[1]:'';sum.serie_resta=m?m[2]:''}
     [0,1,2].forEach(i=>{const b=blk[i];const p='b'+(i+1)+'_';sum[p+'tarea']=b?b.t:'';sum[p+'ini']=b?b.ini:'';sum[p+'rt_medio_ms']=b&&b.rt.length?Math.round(b.rt.reduce((x,y)=>x+y,0)/b.rt.length):'';sum[p+'ensayos']=b?b.n:'';sum[p+'aciertos']=b?b.ok:'';sum[p+'fallos']=b?b.n-b.ok:''})}
   if(!st.test&&!st.aborted&&Array.isArray(db.q))db.q.shift();
-  sum.guion=st.guion??'';sum.textos=log.filter(r=>r.evento==='texto').map(r=>String(r.d).replace('id=','')).join(',');
+  sum.guion=st.guion??'';sum.version=st.version??'';sum.textos=log.filter(r=>r.evento==='texto').map(r=>String(r.d).replace('id=','')).join(',');
   sum.incidencias='sin_responder';sum.incidencias_detalle='';
   const rec={uid:UID,rid:UID+'_'+st.t0,t0:st.t0,n:st.n,cond:st.cond,fecha:f,hora:h.slice(0,8),ok:!st.aborted&&!st.test,test:st.test,ab:st.aborted,file,csv:text,sum};
   db.ses.push(rec);store(db);
