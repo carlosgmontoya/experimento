@@ -208,6 +208,7 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
   <p class="note" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 12px">Panel del investigador<button class="abort" id="plogout">Salir</button></p>
   <h1 id="ptitle">Registro del experimento</h1>
   <p class="lead" id="pst">Conectando con la base de datos…</p>
+  <div class="box" id="pcap" hidden></div>
   <div class="sum" id="ptiles"></div>
   <div class="box">
     <h2>Estrés en la tarea según la condición</h2>
@@ -344,9 +345,12 @@ let AK='',ptimer=0;
 async function loadRows(){const url=API();if(!url){$('#pst').textContent='Falta configurar la dirección de la hoja de datos en config.js.';return}
   try{const r=await fetch(url+'?a=list&k='+encodeURIComponent(AK));const j=await r.json();
     if(!j.ok){$('#pst').textContent=j.error==='clave'?'La clave de administrador no coincide con la del script de Google.':'Error al leer la hoja: '+(j.error||'');return}
-    rows=j.rows.map(r=>{r.id=r.rid;r.t0=+r.t0_epoch_ms||0;r.completa=+r.completa||0;r.sesion=+r.sesion||r.sesion;r.dia_semana=r.dia_semana||wd(r.fecha);return r});
+    showCap(j.uso,j.limite);rows=j.rows.map(r=>{r.id=r.rid;r.t0=+r.t0_epoch_ms||0;r.completa=+r.completa||0;r.sesion=+r.sesion||r.sesion;r.dia_semana=r.dia_semana||wd(r.fecha);return r});
     $('#pst').textContent='Datos de la hoja de Google · actualizado a las '+stamp(Date.now())[1].slice(0,8)+' (se actualiza cada 30 s)';renderPanel()}
   catch(e){$('#pst').textContent='No se pudo conectar con la hoja de Google. Se reintentará en 30 s.'}}
+function showCap(u,l){const b=$('#pcap');if(!u||!l){b.hidden=true;return}const p=Math.min(100,100*u/l),c=p>=85?'var(--hot)':p>=70?'#e0a800':'var(--ok)';b.hidden=false;
+  b.innerHTML=`<div class="pl"><b>Capacidad de la hoja de Google</b><b class="mono">${p.toFixed(1)} %</b></div><div class="meter" style="height:12px"><i style="width:${p}%;background:${c}"></i></div>
+  <p class="note" style="margin:6px 0 0">${(u/1e6).toFixed(2).replace('.',',')} de ${(l/1e6).toFixed(0)} millones de celdas.${p>=70?' <b style="color:'+c+'">Se está llenando: descargue los CSV y vacíe las filas de la pestaña «eventos» (deje la fila 1), o cree una hoja nueva.</b>':''}</p>`}
 async function openPanel(){$('#login').hidden=true;$('#home').hidden=true;$('#panel').hidden=false;fillReset();
   if(!AK){try{AK=sessionStorage.getItem('rutina_ak')||''}catch(e){}}
   $('#pst').textContent='Cargando datos…';await loadRows();clearInterval(ptimer);ptimer=setInterval(loadRows,30000)}
