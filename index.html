@@ -63,7 +63,7 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .neutral{text-align:center;max-width:440px}
 .big{font-size:clamp(24px,4vw,32px);font-weight:600;margin:0 0 8px}
 .binter{text-align:center;border-top:8px solid var(--lc);padding:28px 20px;border-radius:14px;background:color-mix(in srgb,var(--lc) 12%,transparent);min-width:min(520px,90vw)}.bnum{margin:0;font-weight:600;color:var(--lc)}.bsub{margin:6px 0 0;font-size:18px}
-#stage{position:relative}.bpill{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:99px;background:var(--lc);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+#stage{position:relative}.bpill{display:table;margin:0 auto 14px;padding:5px 14px;border-radius:99px;background:var(--lc);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
 .reader{max-width:640px;text-align:center}.rtext{font-size:clamp(20px,3vw,26px);line-height:1.5;min-height:7em;margin:28px 0 0;transition:opacity .4s;text-wrap:pretty}
 .van{width:90px;height:90px;border-radius:12px;margin:44px auto 0;opacity:0;transition:opacity .4s}
 .pdot{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--tea) 50%,#fff),var(--tea));margin:36px auto 0;transform:scale(.3);transition:transform 2.5s ease-in-out}
@@ -161,8 +161,8 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
       <div><label class="f" for="bed">¿A qué hora se acostó anoche?</label><input type="time" id="bed" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div>
       <div><label class="f" for="wake">¿A qué hora se levantó hoy?</label><input type="time" id="wake" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div>
     </div>
-    <div class="q" style="margin-top:16px"><p>Ayer, ¿tuvo algún suceso estresante?</p><div class="yn" data-k="ev_estres"></div><div class="row" id="esdet" hidden style="margin-top:8px"><div><label class="f" for="esh">Hora aproximada de inicio</label><input type="time" id="esh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="esd">Duración aproximada</label><select id="esd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div>
-    <div class="q"><p>Ayer, ¿tuvo alguna situación relajante o una pausa para descansar?</p><div class="yn" data-k="ev_relax"></div><div class="row" id="rxdet" hidden style="margin-top:8px"><div><label class="f" for="rxh">Hora aproximada de inicio</label><input type="time" id="rxh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="rxd">Duración aproximada</label><select id="rxd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div>
+    <div class="q" style="margin-top:16px"><p>Ayer, ¿tuvo algún suceso estresante?</p><div class="yn" data-k="ev_estres"></div><div id="esdet" hidden style="margin-top:8px"><label class="f" for="esq">¿Qué ocurrió?</label><input type="text" id="esq" maxlength="120" placeholder="p. ej. discusión en el trabajo, examen, atasco" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"><div class="row" style="margin-top:8px"><div><label class="f" for="esh">Hora aproximada de inicio</label><input type="time" id="esh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="esd">Duración aproximada</label><select id="esd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div></div>
+    <div class="q"><p>Ayer, ¿tuvo alguna situación relajante o una pausa para descansar?</p><div class="yn" data-k="ev_relax"></div><div id="rxdet" hidden style="margin-top:8px"><label class="f" for="rxq">¿Qué fue?</label><input type="text" id="rxq" maxlength="120" placeholder="p. ej. paseo, siesta, ver una película" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"><div class="row" style="margin-top:8px"><div><label class="f" for="rxh">Hora aproximada de inicio</label><input type="time" id="rxh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="rxd">Duración aproximada</label><select id="rxd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div></div>
     <p class="note">Si hubo varios, indique el más importante. Estas preguntas solo aparecen en la primera sesión de cada día.</p>
   </div>
 
@@ -223,6 +223,12 @@ textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:
     <p class="msg" id="pmsg"></p>
   </div>
   <div class="box">
+    <h2>Reiniciar este dispositivo</h2>
+    <p class="note" style="margin:0 0 8px">Borra lo guardado en el navegador de <b>este</b> dispositivo (número de sesión, preguntas del día, historial local). Los datos de la hoja de Google no se tocan. Al volver a entrar, el participante recupera su progreso desde la hoja.</p>
+    <div class="row" style="align-items:end"><div><label class="f" for="rsu">Participante</label><select id="rsu"></select></div><div><button class="ghost" id="rsb" style="width:100%">Borrar datos de este dispositivo</button></div></div>
+    <p class="msg" id="rsm"></p>
+  </div>
+  <div class="box">
     <h2>Exportar por participante</h2>
     <div class="scroll"><table id="pusers"></table></div>
     <p class="note">Cada fila descarga todas las sesiones de ese participante, incluidas las interrumpidas (columna «completa»).</p>
@@ -265,23 +271,45 @@ function scales(root,obj,cb){root.querySelectorAll('.scale[data-n]').forEach(el=
 const pre={};
 const done=()=>db.ses.filter(s=>s.ok).length;
 const DESC={A:'Restas, sumas y productos contrarreloj. Busca inducir estrés.',S:'Nombrar el color de la tinta con poco tiempo. Busca inducir estrés.',C:'Sumas fáciles sin límite de tiempo. Sesión de control.',R:'Respirar siguiendo el círculo a 6 rpm. Relajación y respiración conocida.'};
-function fillDays(){$('#snum').textContent=db.ses.length+1}
+function fillDays(){$('#snum').textContent=nextN()}
 /* aleatorización por bloques: cada 4 sesiones válidas salen las 4 tareas en orden aleatorio */
+/* sorteo equilibrado: cada opción sale una vez por ciclo, en orden aleatorio; se consume solo si la sesión se completa */
+/* estado del participante: combina lo que hay en la hoja de Google con lo hecho en este dispositivo,
+   para que la numeración, las preguntas del día y el reparto equilibrado sigan aunque cambie de dispositivo */
+const LETTER={estres_progresivo:'E',control:'C',relajacion_guiada:'R',relajacion_naturaleza:'N'};
+const SKEYS=['stroop','aritmetica','aritmetica_dificil'],CKEYS=['stroop_sin_tiempo','sumas_restas_sencillas','detectar_color','clasificar_palabras'],STARTS=[1022,2043,1687,1999,1543];
+function allRecs(){const m=new Map();(db.srv||[]).forEach(r=>m.set(r.rid,{...r,cond:LETTER[r.condicion],ok:r.tipo==='normal'&&+r.completa===1}));
+  db.ses.forEach(s=>{if(s.rid)m.set(s.rid,{...(s.sum||{}),sesion:s.n,cond:s.cond,ok:!!s.ok})});return[...m.values()]}
+function nextN(){return Math.max(db.ses.length,...allRecs().map(r=>+r.sesion||0))+1}
+function optIndex(name,r){const c=String(r.combinacion||'').split('+');switch(name){
+  case 'q':return['E','C','R','N'].indexOf(r.cond);
+  case 'bE':return r.cond==='E'&&c.length===3?SKEYS.findIndex(k=>!c.includes(k)):-1;
+  case 'bC':return r.cond==='C'&&c.length===3?CKEYS.findIndex(k=>!c.includes(k)):-1;
+  case 'bV':return r.cond==='R'&&r.guion?+r.guion-1:-1;
+  case 'bG':return r.resp_guiada_rpm?[6,9,12,15].indexOf(+r.resp_guiada_rpm):-1;
+  case 'bS':{const i=STARTS.indexOf(+r.serie_inicio);return i<0?-1:i+(+r.serie_resta===17?5:0)}}return -1}
+function bag(name,n,w){const c=Array(n).fill(0);allRecs().filter(r=>r.ok).forEach(r=>{const i=optIndex(name,r);if(i>=0&&i<n)c[i]++});
+  const sc=c.map((x,i)=>x/((w&&w[i])||1)),m=Math.min(...sc),cand=sc.map((x,i)=>x===m?i:-1).filter(i=>i>=0);return cand[Math.floor(Math.random()*cand.length)]}
+async function fetchState(id){const url=API();if(!url)return;try{const r=await fetch(url+'?a=state&p='+encodeURIComponent(id));const j=await r.json();if(!j.ok||UID!==id)return;db.srv=j.rows||[];
+  const used=new Set(db.fu||[]);db.srv.forEach(x=>String(x.textos||'').split(',').filter(Boolean).forEach(v=>used.add(+v)));db.fu=[...used].filter(v=>v<FACTS.length);
+  const t=today();if(!(db.sleep&&db.sleep[t])){const d=db.srv.find(x=>x.fecha===t&&x.hora_acostarse);if(d){db.sleep=db.sleep||{};
+    db.sleep[t]={bed:d.hora_acostarse,wake:d.hora_levantarse,es:d.estres_ayer,esq:d.estres_ayer_tipo,esh:d.estres_ayer_hora,esd:d.estres_ayer_min,rx:d.relax_ayer,rxq:d.relax_ayer_tipo,rxh:d.relax_ayer_hora,rxd:d.relax_ayer_min}}}
+  store(db);if(!$('#home').hidden){fillDays();sleepUI();check()}}catch(e){}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function draw(){if(!Array.isArray(db.q)||!db.q.length)db.q=shuffle(['E','E','C','R','N']);return db.q[0]}
+function draw(){return['E','C','R','N'][bag('q',4,[2,1,1,1])]}
 const today=()=>stamp(Date.now())[0];
 const needSleep=()=>!(db.sleep&&db.sleep[today()]);
-function sleepUI(){const n=needSleep();$('#sleepbox').hidden=!n;if(n){['bed','wake','esh','esd','rxh','rxd'].forEach(id=>$('#'+id).value='')}}
+function sleepUI(){const n=needSleep();$('#sleepbox').hidden=!n;if(n){['bed','wake','esq','esh','esd','rxq','rxh','rxd'].forEach(id=>$('#'+id).value='')}}
 const hrs=(b,w)=>{if(!b||!w)return'';const[a,c]=b.split(':').map(Number),[d,e]=w.split(':').map(Number);return(((d*60+e)-(a*60+c)+1440)%1440/60).toFixed(1)};
-const evOK=p=>pre['ev_'+(p==='es'?'estres':'relax')]==='no'||(pre['ev_'+(p==='es'?'estres':'relax')]==='si'&&$('#'+p+'h').value&&$('#'+p+'d').value);
+const evOK=p=>pre['ev_'+(p==='es'?'estres':'relax')]==='no'||(pre['ev_'+(p==='es'?'estres':'relax')]==='si'&&$('#'+p+'q').value.trim()&&$('#'+p+'h').value&&$('#'+p+'d').value);
 function check(){$('#esdet').hidden=pre.ev_estres!=='si';$('#rxdet').hidden=pre.ev_relax!=='si';
   $('#start').disabled=!(pre.estres_previo&&pre.cafeina&&pre.ejercicio&&(!needSleep()||($('#bed').value&&$('#wake').value&&evOK('es')&&evOK('rx'))))}
-['esh','esd','rxh','rxd'].forEach(id=>{$('#'+id).addEventListener('input',check);$('#'+id).addEventListener('change',check)});
+['esq','esh','esd','rxq','rxh','rxd'].forEach(id=>{$('#'+id).addEventListener('input',check);$('#'+id).addEventListener('change',check)});
 $('#bed').addEventListener('input',check);$('#wake').addEventListener('input',check);
 document.querySelectorAll('#home .yn').forEach(el=>{const k=el.dataset.k;el.className='scale';el.style.setProperty('--n',2);
   el.innerHTML='<button type="button" aria-pressed="false" data-y="si">Sí</button><button type="button" aria-pressed="false" data-y="no">No</button>';
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pre[k]=b.dataset.y;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));check()})});
-function enter(id){UID=id;LS='rutina_pulsera_v3_'+id;db=load();$('#who').textContent=id;$('#login').hidden=true;$('#home').hidden=false;fillDays();hist();sleepUI();check();resync()}
+function enter(id){UID=id;LS='rutina_pulsera_v3_'+id;db=load();$('#who').textContent=id;$('#login').hidden=true;$('#home').hidden=false;fillDays();hist();sleepUI();check();resync();fetchState(id)}
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lid').value.trim().toUpperCase(),pw=$('#lpw').value;
   let ok=false;try{const hsh=await sha(id+':'+pw);ok=id==='ADMIN'?hsh===ADMIN:!!USERS[id]&&hsh===USERS[id]}catch(x){$('#lmsg').textContent='Este navegador no permite comprobar la contraseña.';return}
   if(!ok){$('#lmsg').textContent='Identificador o contraseña incorrectos.';return}
@@ -308,8 +336,8 @@ try{if(!API())$('#cfgwarn').hidden=false}catch(e){}
 
 /* panel */
 let unsub=null,rows=[];
-const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
-const XCOLS=['participante','sesion','condicion','combinacion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_hora','relax_ayer_min','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','archivo'];
+const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_tipo','Qué'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_tipo','Qué'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
+const XCOLS=['participante','sesion','condicion','combinacion','guion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_tipo','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_tipo','relax_ayer_hora','relax_ayer_min','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','textos','archivo'];
 const wd=f=>{try{const d=new Date(f+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('es-ES',{weekday:'long'})}catch(e){return''}};
 const cell=v=>v==null?'':String(v).replace(/[;\r\n]+/g,' ');
 let AK='',ptimer=0;
@@ -319,7 +347,7 @@ async function loadRows(){const url=API();if(!url){$('#pst').textContent='Falta 
     rows=j.rows.map(r=>{r.id=r.rid;r.t0=+r.t0_epoch_ms||0;r.completa=+r.completa||0;r.sesion=+r.sesion||r.sesion;r.dia_semana=r.dia_semana||wd(r.fecha);return r});
     $('#pst').textContent='Datos de la hoja de Google · actualizado a las '+stamp(Date.now())[1].slice(0,8)+' (se actualiza cada 30 s)';renderPanel()}
   catch(e){$('#pst').textContent='No se pudo conectar con la hoja de Google. Se reintentará en 30 s.'}}
-async function openPanel(){$('#login').hidden=true;$('#home').hidden=true;$('#panel').hidden=false;
+async function openPanel(){$('#login').hidden=true;$('#home').hidden=true;$('#panel').hidden=false;fillReset();
   if(!AK){try{AK=sessionStorage.getItem('rutina_ak')||''}catch(e){}}
   $('#pst').textContent='Cargando datos…';await loadRows();clearInterval(ptimer);ptimer=setInterval(loadRows,30000)}
 const evCache={};
@@ -349,6 +377,13 @@ $('#pusers').addEventListener('click',async e=>{const b=e.target.closest('[data-
 /* un registro por bloque de tarea, con participante, sesión y fecha */
 const BH=['participante','sesion','condicion','combinacion','tipo','completa','fecha','dia_semana','bloque','tarea','inicio','ensayos','aciertos','fallos','rt_medio_ms','estres_tarea'];
 function blkCSV(v){const out=[];v.forEach(r=>[1,2,3].forEach(i=>{if(!r['b'+i+'_tarea'])return;out.push([r.participante,r.sesion,r.condicion,r.combinacion,r.tipo,r.completa,r.fecha,r.dia_semana,i,r['b'+i+'_tarea'],r['b'+i+'_ini'],r['b'+i+'_ensayos'],r['b'+i+'_aciertos'],r['b'+i+'_fallos'],r['b'+i+'_rt_medio_ms'],r.estres_tarea].map(cell).join(';'))}));return BH.join(';')+'\n'+out.join('\n')+'\n'}
+function lsKeys(){const k=[];try{for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x&&x.startsWith('rutina_pulsera_v3_'))k.push(x)}}catch(e){}return k}
+function fillReset(){const s=$('#rsu'),ks=lsKeys().map(k=>k.replace('rutina_pulsera_v3_',''));s.innerHTML='<option value="">Todos los de este dispositivo ('+ks.length+')</option>'+ks.sort().map(u=>`<option>${esc(u)}</option>`).join('')}
+let rsArm=0;
+$('#rsb').addEventListener('click',()=>{const u=$('#rsu').value,ks=lsKeys().filter(k=>!u||k==='rutina_pulsera_v3_'+u);
+  let pend=0;ks.forEach(k=>{try{pend+=(JSON.parse(localStorage.getItem(k)).ses||[]).filter(s=>!s.sync).length}catch(e){}});
+  if(Date.now()-rsArm>6000){rsArm=Date.now();$('#rsb').textContent='Pulse otra vez para confirmar';$('#rsm').textContent=pend?`Atención: hay ${pend} sesión(es) sin enviar que se perderán.`:'No hay sesiones pendientes de envío.';setTimeout(()=>{$('#rsb').textContent='Borrar datos de este dispositivo'},6000);return}
+  rsArm=0;ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});$('#rsb').textContent='Borrar datos de este dispositivo';$('#rsm').textContent='Listo: datos locales borrados ('+(u||'todos')+').';fillReset()});
 function sumCSV(v){return XCOLS.join(';')+'\n'+v.map(r=>XCOLS.map(k=>cell(r[k])).join(';')).join('\n')+'\n'}
 const EVH='participante;sesion;condicion;t_epoch_ms;fecha;hora;fase;evento;detalle;correcto;rt_ms;limite_ms';
 const tag=()=>($('#pfu').value||'todos')+'_'+stamp(Date.now())[0];
@@ -374,17 +409,17 @@ $('#abort').addEventListener('click',()=>{st.aborted=true;ev(st.phase,'interrupc
 document.addEventListener('visibilitychange',()=>{if(st.running)ev(st.phase,document.hidden?'pantalla_oculta':'pantalla_visible')});
 
 async function start(){
-  const test=false,n=db.ses.length+1,cond=test?'ASCR'[Math.floor(Math.random()*4)]:draw();store(db);
+  const test=false,n=nextN(),cond=test?'ASCR'[Math.floor(Math.random()*4)]:draw();store(db);
   st={n,cond,test,r:{},running:true,phase:'inicio',t0:Date.now()};log=[];
   try{audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
   ttsH();
   try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}
-  if(needSleep()){db.sleep=db.sleep||{};const g=(p,k)=>pre[k]==='si'?[$('#'+p+'h').value,$('#'+p+'d').value]:['',''];const[eh,ed]=g('es','ev_estres'),[rh,rd]=g('rx','ev_relax');
-    db.sleep[today()]={bed:$('#bed').value,wake:$('#wake').value,es:pre.ev_estres,esh:eh,esd:ed,rx:pre.ev_relax,rxh:rh,rxd:rd};store(db)}
+  if(needSleep()){db.sleep=db.sleep||{};const g=(p,k)=>pre[k]==='si'?[$('#'+p+'h').value,$('#'+p+'d').value,$('#'+p+'q').value.trim().replace(/[;|\r\n]+/g,' ')]:['','',''];const[eh,ed,eq]=g('es','ev_estres'),[rh,rd,rq]=g('rx','ev_relax');
+    db.sleep[today()]={bed:$('#bed').value,wake:$('#wake').value,es:pre.ev_estres,esq:eq,esh:eh,esd:ed,rx:pre.ev_relax,rxq:rq,rxh:rh,rxd:rd};store(db)}
   const sl=db.sleep[today()];st.sleep=sl;
   ev('inicio','sueno',{d:`hora_acostarse=${sl.bed}|hora_levantarse=${sl.wake}|horas_sueno=${hrs(sl.bed,sl.wake)}`});
-  ev('inicio','dia_anterior',{d:`estres=${sl.es??''}|estres_hora=${sl.esh??''}|estres_min=${sl.esd??''}|relax=${sl.rx??''}|relax_hora=${sl.rxh??''}|relax_min=${sl.rxd??''}`});
+  ev('inicio','dia_anterior',{d:`estres=${sl.es??''}|estres_tipo=${sl.esq??''}|estres_hora=${sl.esh??''}|estres_min=${sl.esd??''}|relax=${sl.rx??''}|relax_tipo=${sl.rxq??''}|relax_hora=${sl.rxh??''}|relax_min=${sl.rxd??''}`});
   ev('inicio','sesion_inicio',{d:`sesion=${n}|condicion=${KEY[cond]}|modo=${test?'prueba':'normal'}|estres_previo=${pre.estres_previo}|cafeina=${pre.cafeina}|ejercicio=${pre.ejercicio}`});
   $('#home').hidden=true;$('#run').hidden=false;window.scrollTo(0,0);
   const D=window.__RUTINA_D||{b:120,t:300,r:120,g:60};st.dur=D;
@@ -426,12 +461,12 @@ function blocks(stage,list){
   const go=()=>{if(!alive)return;stop();stop=()=>{};const b=list[i],c=b.lv!=null?LVC[b.lv]:'var(--tea)',bn=i+1;ev('tarea','bloque',{d:(i+1)+'|'+b.n});
     stage.innerHTML=`<div class="binter" style="--lc:${c}"><p class="bnum">Bloque ${i+1} de ${list.length}</p><p class="big">${b.t}</p>${b.sub?`<p class="bsub">${b.sub}</p>`:''}</div>`;
     if(b.lv!=null){tone(520+b.lv*140,.25,.12);setTimeout(()=>tone(700+b.lv*160,.35,.12),220)}
-    t2=setTimeout(()=>{if(!alive)return;stage.innerHTML='';stop=b.m(stage)||(()=>{});stage.insertAdjacentHTML('afterbegin',`<div class="bpill" style="--lc:${c}">Bloque ${bn}/${list.length} · ${b.t}${b.lv!=null?' · nivel '+['bajo','medio','alto'][b.lv]:''}</div>`)},3200);
+    t2=setTimeout(()=>{if(!alive)return;stage.innerHTML='';stop=b.m(stage)||(()=>{});st.pill=`<div class="bpill" style="--lc:${c}">Bloque ${bn}/${list.length} · ${b.t}${b.lv!=null?' · nivel '+['bajo','medio','alto'][b.lv]:''}</div>`;(stage.firstElementChild||stage).insertAdjacentHTML('afterbegin',st.pill)},3200);
     i++;if(i<list.length)to=setTimeout(go,B)};
   go();
   return()=>{alive=false;clearTimeout(to);clearTimeout(t2);stop()}}
 function paced12(stage){
-  const fase=st.phase,rpm=[6,9,12,15][Math.floor(Math.random()*4)],half=30000/rpm;st.rpmG=rpm;ev(fase,'frecuencia',{d:'rpm='+rpm});
+  const fase=st.phase,rpm=[6,9,12,15][bag('bG',4)],half=30000/rpm;st.rpmG=rpm;ev(fase,'frecuencia',{d:'rpm='+rpm});
   stage.innerHTML='<div class="neutral"><p class="big" id="nt">Prepárese</p><p class="hint">Respire siguiendo el punto: cuando crece, inhale; cuando se encoge, exhale. Sin forzar.</p><div class="pdot" id="pd"></div></div>';
   const pd=$('#pd'),nt=$('#nt'),t0=performance.now()+1500;let k=0,to=0,alive=true;pd.style.transitionDuration=half+'ms';
   const step=()=>{if(!alive)return;const up=k%2===0;pd.style.transform=up?'scale(1)':'scale(.3)';nt.textContent=up?'Inhale':'Exhale';soft(up);
@@ -479,10 +514,10 @@ function arith(stage,easy,hard){return runner(stage,{easy,lim:hard?4500:6000,lvl
 const COL=[['rojo','#d62828'],['verde','#2a9d3f'],['azul','#2b59c3'],['amarillo','#d4a300']];
 /* tareas de estrés, de menos a más estresante; cada sesión usa 2 de las 3 primeras al azar, en ese orden, y termina siempre con la resta en serie */
 const STRESS=[{k:'stroop',t:'Colores',m:x=>stroop(x)},{k:'aritmetica',t:'Cálculo',m:x=>arith(x,false)},{k:'aritmetica_dificil',t:'Cálculo difícil',m:x=>arith(x,false,true)},{k:'resta_serie_tsst',t:'Resta en serie',m:x=>serial(x)}];
-function stressCombo(){const idx=[0,1,2];const drop=Math.floor(Math.random()*3);return idx.filter(i=>i!==drop).concat(3).map(i=>STRESS[i])}
+function stressCombo(){const idx=[0,1,2];const drop=bag('bE',3);return idx.filter(i=>i!==drop).concat(3).map(i=>STRESS[i])}
 /* control: 3 de 4 tareas fáciles, sin tiempo límite, sin ruido y sin avisos de error */
 const CTRL=[{k:'stroop_sin_tiempo',t:'Colores',m:x=>stroop(x,true)},{k:'sumas_restas_sencillas',t:'Sumas y restas',m:x=>arith(x,true)},{k:'detectar_color',t:'Cuadros de color',m:x=>detect(x)},{k:'clasificar_palabras',t:'Palabras',m:x=>classify(x)}];
-function ctrlCombo(){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,3).map(i=>CTRL[i])}
+function ctrlCombo(){const drop=bag('bC',4);return shuffle([0,1,2,3].filter(i=>i!==drop)).map(i=>CTRL[i])}
 const VCOL=[['azules','#2b59c3'],['rojos','#d62828'],['verdes','#2a9d3f'],['amarillos','#e0b000'],['morados','#8e44ad']];
 const VSING=['azul','rojo','verde','amarillo','morado'];
 function detect(stage){
@@ -505,14 +540,26 @@ function classify(stage){return runner(stage,{easy:true,lim:0,min:0,max:0,
   show:c=>{$('#wd').textContent=c.w},key:k=>/^[1-3]$/.test(k)?+k-1:null,lab:v=>WCAT[v].toLowerCase()})}
 /* resta en serie al estilo del TSST: si se equivoca o se le acaba el tiempo, vuelve a empezar desde el número inicial */
 function serial(stage){
-  const S0=[1022,2043,1687,1999,1543][Math.floor(Math.random()*5)],STEP=Math.random()<.5?13:17,LIM=7000,b0=st.score||{n:0,nok:0};
-  stage.innerHTML=`<div class="task"><p class="hint">Reste <b>${STEP}</b> sucesivamente desde <b>${S0}</b>, lo más rápido posible. Si se equivoca o se acaba el tiempo, vuelve a empezar desde ${S0}.</p>
-    <div class="tbar"><i id="tbar"></i></div><p class="hint" style="margin-top:14px">Número actual</p><div class="prob" id="cur" style="margin-top:0"></div>
+  const si0=bag('bS',10),S0=[1022,2043,1687,1999,1543][si0%5],STEP=si0<5?13:17,LIM=7000,b0=st.score||{n:0,nok:0};
+  const ex=[S0,S0-STEP,S0-2*STEP,S0-3*STEP];
+  stage.innerHTML=`<div class="task"><h2 style="margin:0 0 10px">Resta en serie</h2>
+    <p style="font-size:18px;margin:0 0 10px">Reste <b>${STEP}</b> una y otra vez, empezando en <b>${S0}</b>:</p>
+    <p class="mono" style="font-size:22px;margin:0 0 14px">${ex.join(' → ')} → …</p>
+    <p style="margin:0 0 6px">Escriba cada resultado con el teclado y pulse <b>Aceptar</b>. Tiene ${LIM/1000} segundos para cada respuesta.</p>
+    <p style="margin:0 0 18px">Si se equivoca o se le acaba el tiempo, <b>vuelve a empezar desde ${S0}</b>.</p>
+    <button class="go" id="sgo" style="max-width:320px;margin:0 auto">Empezar</button><p class="hint">Empieza solo en <span id="scd">8</span> s</p></div>`;
+  ev('tarea','instrucciones_serie',{d:`inicio=${S0}|resta=${STEP}`});
+  let alive=true,started=false,cdT=0,cdn=8,stopRun=()=>{};
+  const begin=()=>{if(started||!alive)return;started=true;clearInterval(cdT);stopRun=run()};
+  $('#sgo').addEventListener('click',begin);cdT=setInterval(()=>{cdn--;const e=$('#scd');if(e)e.textContent=cdn;if(cdn<=0)begin()},1000);
+  function run(){
+  stage.innerHTML=`<div class="task"><p class="hint">Reste ${STEP} cada vez · Si falla, vuelve a ${S0}</p>
+    <div class="tbar"><i id="tbar"></i></div><div class="prob" id="cur" style="margin-top:18px"></div>
     <div class="prob" id="inp" style="min-height:1.2em;color:var(--tea);margin:0"></div><div class="fb"></div><p class="hint">Racha: <b class="mono" id="streak">0</b> · Mejor racha: <b class="mono" id="best">0</b></p>
     <div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" style="grid-column:span 2">⌫ Borrar</button><button data-k="ok" style="grid-column:span 3;background:var(--tea);color:#fff">Aceptar</button></div></div>`;
-  const tb=$('#tbar'),fb=stage.querySelector('.fb');let cur=S0,inp='',t0=0,to=0,raf=0,alive=true,busy=false,n=0,nok=0,streak=0,best=0;
+  const tb=$('#tbar'),fb=stage.querySelector('.fb');let cur=S0,inp='',t0=0,to=0,raf=0,busy=false,n=0,nok=0,streak=0,best=0;
   const ss=window.speechSynthesis;
-  const draw=()=>{$('#cur').textContent=cur;$('#inp').textContent=inp||'·';$('#streak').textContent=streak;$('#best').textContent=best};
+  const draw=()=>{$('#cur').textContent=cur+' − '+STEP+' = ?';$('#inp').textContent=inp||'·';$('#streak').textContent=streak;$('#best').textContent=best};
   function next(){if(!alive)return;busy=false;inp='';draw();t0=performance.now();clearTimeout(to);to=setTimeout(()=>answer(null),LIM);
     ev('tarea','estimulo',{d:`serie|actual=${cur}|resta=${STEP}`,lim:LIM});const f=()=>{const p=1-(performance.now()-t0)/LIM;tb.style.width=Math.max(0,p*100)+'%';tb.classList.toggle('low',p<.3);if(p>0&&!busy&&alive)raf=requestAnimationFrame(f)};f()}
   function answer(v){if(busy||!alive)return;busy=true;clearTimeout(to);cancelAnimationFrame(raf);const rt=Math.round(performance.now()-t0),c=v!==null&&v===cur-STEP;n++;if(c)nok++;st.score={n:b0.n+n,nok:b0.nok+nok};
@@ -522,10 +569,12 @@ function serial(stage){
       try{if(ss&&!ss.speaking){const u=new SpeechSynthesisUtterance('Error. Empiece de nuevo desde '+S0+'.');const gv=goodVoice()||anyEs();if(gv)u.voice=gv;u.lang=gv?.lang||'es-ES';u.rate=1.1;ss.speak(u)}}catch(e){}
       ev('tarea','reinicio_serie',{d:'desde='+S0});setTimeout(next,1600)}}
   const key=k=>{if(busy||!alive)return;if(k==='ok'){if(inp)answer(+inp)}else if(k==='del'){inp=inp.slice(0,-1);draw()}else if(inp.length<5){inp+=k;draw()}};
-  stage.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&alive)key(b.dataset.k)});
+  const onClick=e=>{const b=e.target.closest('[data-k]');if(b&&alive)key(b.dataset.k)};stage.addEventListener('click',onClick);
   const kd=e=>{if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')};document.addEventListener('keydown',kd);
-  next();
-  return()=>{alive=false;clearTimeout(to);cancelAnimationFrame(raf);document.removeEventListener('keydown',kd)}}
+  if(st.pill)stage.firstElementChild.insertAdjacentHTML('afterbegin',st.pill);
+  ev('tarea','serie_inicio',{d:`inicio=${S0}|resta=${STEP}`});next();
+  return()=>{clearTimeout(to);cancelAnimationFrame(raf);document.removeEventListener('keydown',kd);stage.removeEventListener('click',onClick)}}
+  return()=>{alive=false;clearInterval(cdT);stopRun()}}
 function stroop(stage,easy){return runner(stage,{easy:!!easy,lim:2500,min:700,max:3500,
   html:`<p class="hint">Pulse el color de la tinta, no lo que dice la palabra.</p><div class="word" id="word"></div><div class="fb"></div><div class="cols">${COL.map((c,i)=>`<button data-v="${i}">${i+1} · ${c[0]}</button>`).join('')}</div>`,
   gen:()=>{const ink=Math.floor(Math.random()*4);let w=ink;if(Math.random()<.75)while(w===ink)w=Math.floor(Math.random()*4);return{w,a:ink,log:`palabra=${COL[w][0]}|tinta=${COL[ink][0]}|${w===ink?'congruente':'incongruente'}`}},
@@ -588,6 +637,7 @@ const GUIDE=[
  ['Imagine ahora una playa tranquila. El mar se extiende hasta el horizonte.','Las olas llegan suaves a la orilla y se retiran. Llegan, y se retiran.','Deje que su respiración siga ese mismo ritmo lento: entra el aire con la ola, sale con la ola.','Sienta la brisa del mar en la piel. Aquí no hay ninguna preocupación.','Todo lo demás puede esperar. Este momento es solo para usted.'],
  ['Camine ahora por una pradera verde, junto a unos árboles grandes.','Unos ciervos pastan tranquilos a su lado, sin ninguna prisa.','Note cómo su cuerpo también se vuelve ligero y sereno: los brazos, las piernas, la cara.','Respire lento y profundo el olor de la hierba fresca.','Está a salvo y tranquilo, disfrutando de este lugar.'],
  ['Cae la noche y el cielo se llena de estrellas.','La Vía Láctea cruza el cielo despacio, en silencio.','Su cuerpo está completamente relajado y su mente, en calma.','Quédese un momento aquí, respirando lento y profundo, sin pensar en nada más.','Cuando termine el ejercicio, guarde esta sensación de tranquilidad.']];
+const GUIDES=[GUIDE,[["Busque una postura cómoda y suelte los hombros. Respire lento, dejando que el aire entre y salga sin esfuerzo.", "Ante usted, las montañas despiertan con la primera luz del día.", "El cielo pasa del azul al dorado, y la luz va bajando poco a poco por las laderas.", "Inhale despacio, como si respirara ese aire limpio de la mañana.", "Al soltar el aire, note cómo su cara y su mandíbula se aflojan."], ["Ahora llega a la orilla de un lago rodeado de bosque.", "La superficie es tan tranquila que el agua copia las montañas como un espejo.", "Nada le espera ahora mismo. Puede quedarse aquí todo el tiempo que necesite.", "Respire lento y profundo, y deje que la respiración sea tan tranquila como el agua.", "Si aparece algún pensamiento, déjelo pasar, como una pequeña onda que se pierde en el lago."], ["Imagine que camina hacia el mar, sin prisa.", "Escuche las olas: llegan a la orilla, se extienden y vuelven al mar.", "Respire con ellas: tome aire mientras la ola llega, y suéltelo mientras se retira.", "Un ave planea sobre el agua, dejándose llevar por la brisa, sin esfuerzo.", "Usted también puede dejarse llevar. Aquí no hay nada que resolver."], ["Ahora está en una pradera verde, bajo la sombra de unos árboles.", "A lo lejos, unos ciervos pastan tranquilos; levantan la cabeza y siguen comiendo, en calma.", "Sienta el peso de su cuerpo apoyado. Los brazos y las piernas descansan.", "Inhale lentamente el aire fresco del campo, y exhale despacio, todavía más despacio.", "Disfrute de este lugar tranquilo, sin ninguna preocupación."], ["Poco a poco, el día termina y aparecen las estrellas.", "La Vía Láctea se extiende sobre usted como un río de luz.", "Todo está en silencio. Su respiración es lenta, profunda y tranquila.", "Note la calma en todo su cuerpo, desde la cabeza hasta los pies.", "Antes de terminar, quédese con esta sensación de paz y llévela con usted."]],[["Si lo desea, cierre un momento los ojos y vuelva a abrirlos despacio. Respire lento.", "Está en una cima tranquila, mirando cómo amanece sobre las montañas.", "Las nubes se iluminan de naranja y el sol aparece despacio en el horizonte.", "Con cada inhalación entra luz y calma; con cada exhalación sale el cansancio.", "Su respiración se vuelve más lenta, más suave, más profunda."], ["Ahora descienda por el sendero hasta un lago de aguas claras.", "Las montañas y los árboles se reflejan en el agua, sin moverse.", "Siéntese en una piedra de la orilla y deje que su cuerpo descanse.", "Respire lento: entra el aire... y sale despacio, como el agua en calma.", "En este lugar el tiempo pasa despacio. No hay prisa por nada."], ["Imagine ahora una playa amplia y tranquila.", "El sonido de las olas es constante y suave, como una respiración.", "Inhale cuando la ola sube... y exhale cuando la ola baja.", "Una brisa ligera le acaricia la cara y le trae el olor del mar.", "Deje que cada ola se lleve un poco más de tensión."], ["Siga caminando hasta una pradera donde la hierba es suave y verde.", "Unos ciervos le miran con curiosidad y vuelven a pastar, tranquilos, porque aquí todo está en paz.", "Note cómo sus hombros bajan y su espalda se relaja.", "Respire lento y profundo, llenando el pecho y el vientre, y suelte el aire despacio.", "Aquí está a salvo. No hay nada que hacer, solo estar."], ["Llega la noche y el cielo se llena de miles de estrellas.", "Mire la Vía Láctea y deje que su mente se quede en silencio.", "Su respiración es ahora lenta y tranquila, sin ningún esfuerzo.", "Todo su cuerpo descansa, pesado y relajado.", "Cuando termine el ejercicio, lleve con usted esta calma para el resto del día."]]],GPRE=['g','h','j'];
 /* escenas reales: vídeos y fotos; si un archivo no carga, queda la ilustración debajo */
 const SCN={R:[{n:'Amanecer en las montañas',v:'v/amanecer.mp4',f:0},{n:'Lago entre montañas',i:'i/lago.jpg',f:1},{n:'Playa tranquila',v:'v/playa.mp4',f:2},{n:'Pradera con ciervos',v:'v/ciervos.mp4',f:3},{n:'Noche estrellada',v:'v/noche.mp4',f:4}],
            N:[{n:'Río en el bosque',v:'v/rio.mp4',f:1},{n:'Orilla del lago',v:'v/orilla.mp4',f:1},{n:'Montañas con niebla',i:'i/niebla.jpg',f:0},{n:'Colinas verdes',i:'i/colinas.jpg',f:3},{n:'Estrellas sobre la montaña',i:'i/noche_montana.jpg',f:4}]};
@@ -609,7 +659,7 @@ function voice(o={}){let off=false,t=null,blocked=false,cur=null;ttsH().then(x=>
       if(window.speechSynthesis)await ssSay(text,anyEs(),o)},
     stop(){off=true;try{t&&t.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}}}}
 function breath(stage,kind){
-  const nat=kind==='N',IN=3000,EX=4500,SS=SCN[nat?'N':'R'];
+  const nat=kind==='N',IN=3000,EX=4500,SS=SCN[nat?'N':'R'],gv=nat?0:bag('bV',3);if(!nat){st.guion=gv+1;ev('tarea','guion',{d:'version='+(gv+1)})}
   const per=Math.max(1,(st.dur?.t||300)/5)*1000;
   stage.innerHTML=`<div class="breath full">${SS.map((s,i)=>`<div class="scene${i?'':' on'}"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[s.f].s()}</svg>${s.v?`<video class="media" src="${s.v}" muted playsinline loop preload="auto"></video>`:`<img class="media kb" src="${s.i}" alt="">`}</div>`).join('')}
     <button class="xq" id="xq" aria-label="Interrumpir">×</button></div>`;
@@ -620,7 +670,7 @@ function breath(stage,kind){
   const say=(ln,tag,clip,s)=>{if(!alive)return;nq.push({ln,tag,clip,s});pump()};
   const show=i=>{scn=i;nq=nq.filter(x=>x.s==null||x.s===i);sc.forEach((x,j)=>{x.classList.toggle('on',j===i);const v=x.querySelector('video');if(v){if(j===i){try{v.currentTime=0;const p=v.play();p&&p.catch(()=>{})}catch(e){}}else setTimeout(()=>{if(!x.classList.contains('on'))try{v.pause()}catch(e){}},4500)}});
     ev('tarea','escena',{d:SS[i].n});
-    if(!nat){const L=GUIDE[i],gap=(per-3000)/L.length;L.forEach((ln,k)=>ntm.push(setTimeout(()=>say(ln,'escena'+(i+1)+'_frase'+(k+1),`g${i}_${k}`,i),1500+k*gap)))}};show(0);
+    if(!nat){const L=GUIDES[gv][i],gap=(per-3000)/L.length;L.forEach((ln,k)=>ntm.push(setTimeout(()=>say(ln,'escena'+(i+1)+'_frase'+(k+1),`${GPRE[gv]}${i}_${k}`,i),1500+k*gap)))}};show(0);
   if(nat)ntm.push(setTimeout(()=>say('Respire lento y profundo, siguiendo el sonido del viento: entra despacio, y sale despacio.','intro_naturaleza','intro_nat'),1200));
   let idx=0;si=setInterval(()=>{idx=(idx+1)%SS.length;show(idx)},per);
   let next=t0;
@@ -743,12 +793,13 @@ function finish(){
   const dt=t=>stamp(t).join(' ');const pt=k=>{const e=log.find(r=>r.fase===k&&r.evento==='fase_inicio');return e?dt(e.t):''};
   const rts=log.filter(r=>r.evento==='respuesta'&&r.rt!=='').map(r=>r.rt),sc0=st.score||{n:'',nok:''};
   const sum={basal_ini:pt('basal'),tarea_ini:pt('tarea'),valoracion_ini:pt('valoracion'),recuperacion_ini:pt('recuperacion'),resp12_ini:pt('resp12'),fin:dt(Date.now()),
-    estres_previo:pre.estres_previo??'',cafeina:pre.cafeina??'',ejercicio:pre.ejercicio??'',hora_acostarse:st.sleep?.bed??'',hora_levantarse:st.sleep?.wake??'',horas_sueno:hrs(st.sleep?.bed,st.sleep?.wake),estres_ayer:st.sleep?.es??'',estres_ayer_hora:st.sleep?.esh??'',estres_ayer_min:st.sleep?.esd??'',relax_ayer:st.sleep?.rx??'',relax_ayer_hora:st.sleep?.rxh??'',relax_ayer_min:st.sleep?.rxd??'',resp_guiada_rpm:st.rpmG??'',combinacion:st.combo??'',valencia:st.r.valencia??'',activacion:st.r.activacion??'',estres_tarea:st.r.estres_tarea??'',
+    estres_previo:pre.estres_previo??'',cafeina:pre.cafeina??'',ejercicio:pre.ejercicio??'',hora_acostarse:st.sleep?.bed??'',hora_levantarse:st.sleep?.wake??'',horas_sueno:hrs(st.sleep?.bed,st.sleep?.wake),estres_ayer:st.sleep?.es??'',estres_ayer_tipo:st.sleep?.esq??'',estres_ayer_hora:st.sleep?.esh??'',estres_ayer_min:st.sleep?.esd??'',relax_ayer:st.sleep?.rx??'',relax_ayer_tipo:st.sleep?.rxq??'',relax_ayer_hora:st.sleep?.rxh??'',relax_ayer_min:st.sleep?.rxd??'',resp_guiada_rpm:st.rpmG??'',combinacion:st.combo??'',valencia:st.r.valencia??'',activacion:st.r.activacion??'',estres_tarea:st.r.estres_tarea??'',
     ensayos:sc0.n,aciertos:sc0.nok,acierto_pct:sc0.n?Math.round(100*sc0.nok/sc0.n):'',rt_medio_ms:rts.length?Math.round(rts.reduce((a,b)=>a+b,0)/rts.length):''};
   {const blk=[];let cb=null;for(const r of log){if(r.evento==='bloque'){cb={t:String(r.d).split('|')[1],ini:dt(r.t),n:0,ok:0,to:0,rt:[]};blk.push(cb)}else if(cb&&r.fase==='tarea'&&r.evento==='respuesta'){cb.n++;if(r.c===1)cb.ok++;if(String(r.d).startsWith('tiempo_agotado'))cb.to++;else if(r.rt!=='')cb.rt.push(+r.rt)}}
     sum.fallos=sc0.n===''?'':sc0.n-sc0.nok;sum.duracion_s=Math.round((Date.now()-st.t0)/1000);sum.t0_epoch_ms=st.t0;sum.tiempos_agotados=blk.reduce((a,b)=>a+b.to,0);sum.reinicios_serie=log.filter(r=>r.evento==='reinicio_serie').length;{const s=log.find(r=>r.evento==='estimulo'&&String(r.d).startsWith('serie|'));const m=s&&String(s.d).match(/actual=(\d+)\|resta=(\d+)/);sum.serie_inicio=m?m[1]:'';sum.serie_resta=m?m[2]:''}
     [0,1,2].forEach(i=>{const b=blk[i];const p='b'+(i+1)+'_';sum[p+'tarea']=b?b.t:'';sum[p+'ini']=b?b.ini:'';sum[p+'rt_medio_ms']=b&&b.rt.length?Math.round(b.rt.reduce((x,y)=>x+y,0)/b.rt.length):'';sum[p+'ensayos']=b?b.n:'';sum[p+'aciertos']=b?b.ok:'';sum[p+'fallos']=b?b.n-b.ok:''})}
   if(!st.test&&!st.aborted&&Array.isArray(db.q))db.q.shift();
+  sum.guion=st.guion??'';sum.textos=log.filter(r=>r.evento==='texto').map(r=>String(r.d).replace('id=','')).join(',');
   sum.incidencias='sin_responder';sum.incidencias_detalle='';
   const rec={uid:UID,rid:UID+'_'+st.t0,t0:st.t0,n:st.n,cond:st.cond,fecha:f,hora:h.slice(0,8),ok:!st.aborted&&!st.test,test:st.test,ab:st.aborted,file,csv:text,sum};
   db.ses.push(rec);store(db);
