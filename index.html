@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rutina diaria de registro</title>
+<script src="config.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico y sereno; instrucciones cortas, sin adornos
+   IDEA: la hoja de protocolo de laboratorio que se ejecuta sola
+   PICTURE: la tarea misma, grande; un cronómetro de fases arriba
+   COLOUR and TYPE: blanco o noche, tinta, verde azulado de apoyo, coral para presión y error; IBM Plex Sans + Plex Mono en tiempos
+   LAYOUT: una columna de 720 px; barra de fases fija durante la sesión */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1519);--ink:light-dark(#14212b,#e8eef2);--mute:light-dark(#5b6b76,#97a7b1);--line:light-dark(#dde3e7,#29353d);--card:light-dark(#f2f5f7,#172128);--tea:light-dark(#1f7a8c,#5fc3d6);--hot:light-dark(#d9482b,#ff7a5c);--ok:light-dark(#2b8a3e,#69d17f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+main.wide{max-width:1180px}
+.scroll{overflow-x:auto;max-width:100%}
+#ptab{font-size:13px;white-space:nowrap}#ptab td.n{text-align:right;font-variant-numeric:tabular-nums}#ptab td.w{white-space:normal;min-width:180px}
+.bar{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bar div{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--tea)}.bar.s i{background:var(--hot)}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px;font-weight:600}
+.lead{color:var(--mute);margin:0 0 24px;max-width:62ch}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.box{background:var(--card);border-radius:14px;padding:18px 20px;margin:0 0 16px}
+label.f{display:block;font-weight:500;margin:0 0 6px}
+input[type=text],select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.cond{margin:8px 0 0;color:var(--tea);font-weight:500}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.chk input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--tea)}
+.scale{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin:6px 0 2px}
+.scale button{min-height:44px;font:500 16px "IBM Plex Mono",monospace;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;cursor:pointer;padding:0}
+.scale button[aria-pressed=true]{background:var(--tea);border-color:var(--tea);color:#fff}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;gap:8px}
+button{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tea);outline-offset:2px}
+.go{display:block;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--tea);color:#fff;font-size:18px;font-weight:600;cursor:pointer;margin-top:8px}
+.go:disabled,.ghost:disabled{opacity:.4;cursor:not-allowed}
+.ghost{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;cursor:pointer}
+.now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 0;color:var(--mute);font-size:14px}
+.now b{font-size:22px;color:var(--ink)}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:500;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.hist{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist span{flex:1 1 220px}
+/* sesión */
+#run{min-height:100vh;display:flex;flex-direction:column}
+.top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);z-index:2}
+.top .l{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.top b{font-size:17px}.top .mono{font-size:26px}
+.steps{display:grid;grid-template-columns:2fr 5fr 1.3fr 2fr 1fr;gap:4px;max-width:720px;margin:8px auto 0}
+.steps i{height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--tea)}.steps i.done{background:color-mix(in srgb,var(--tea) 40%,var(--line))}
+.abort{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--mute);cursor:pointer;font-size:14px}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:20px max(4vw,16px)}
+.neutral{text-align:center;max-width:440px}
+.big{font-size:clamp(24px,4vw,32px);font-weight:600;margin:0 0 8px}
+.binter{text-align:center;border-top:8px solid var(--lc);padding:28px 20px;border-radius:14px;background:color-mix(in srgb,var(--lc) 12%,transparent);min-width:min(520px,90vw)}.bnum{margin:0;font-weight:600;color:var(--lc)}.bsub{margin:6px 0 0;font-size:18px}
+#stage{position:relative}.bpill{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:99px;background:var(--lc);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.reader{max-width:640px;text-align:center}.rtext{font-size:clamp(20px,3vw,26px);line-height:1.5;min-height:7em;margin:28px 0 0;transition:opacity .4s;text-wrap:pretty}
+.van{width:90px;height:90px;border-radius:12px;margin:44px auto 0;opacity:0;transition:opacity .4s}
+.pdot{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--tea) 50%,#fff),var(--tea));margin:36px auto 0;transform:scale(.3);transition:transform 2.5s ease-in-out}
+.task{width:100%;max-width:520px;text-align:center}
+.hint{color:var(--mute);font-size:14px;margin:6px 0}
+.perf{text-align:left}.pl{display:flex;justify-content:space-between}
+.meter{position:relative;height:10px;background:var(--line);border-radius:5px;margin:4px 0}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--hot);border-radius:5px;transition:width .3s}
+.meter s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tbar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:14px 0 0}
+.tbar i{display:block;height:100%;width:100%;background:var(--tea)}.tbar i.low{background:var(--hot)}
+.prob{font:500 clamp(34px,8vw,52px)/1.2 "IBM Plex Mono",monospace;margin:28px 0 6px;white-space:nowrap}
+.word{font-size:clamp(44px,10vw,68px);font-weight:600;margin:28px 0 6px;letter-spacing:.02em}
+.fb{min-height:28px;font-weight:600}.fb.ok{color:var(--ok)}.fb.bad{color:var(--hot)}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.pad button,.cols button{min-height:58px;font:500 22px "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.cols button{font:500 18px "IBM Plex Sans",sans-serif}
+.pad button:active,.cols button:active{background:var(--line)}
+.breath{position:relative;width:100%;height:calc(100vh - 130px);min-height:440px;border-radius:18px;overflow:hidden;background:#1b2b3a}
+.media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}.media.ok{opacity:1}
+.kb{animation:kb 70s ease-in-out infinite alternate}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.15) translate(-2%,-1%)}}
+.breath.full{position:fixed;inset:0;height:auto;min-height:0;border-radius:0;z-index:10}
+.xq{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.25);color:rgba(255,255,255,.6);font-size:24px;cursor:pointer;opacity:.35}.xq:hover,.xq:focus-visible{opacity:1}
+.scene{position:absolute;inset:0;opacity:0;transition:opacity 4s ease}.scene.on{opacity:1}.scene svg{width:100%;height:100%;display:block}
+.bfront{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.28),rgba(0,0,0,.08) 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.5);text-align:center}
+.bfront .hint{color:#fff;opacity:.92;max-width:460px}
+.ring{width:min(56vw,280px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;margin:0 auto 18px}
+.orb{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 38%,rgba(255,255,255,.95),rgba(255,255,255,.35) 70%,rgba(255,255,255,.15));box-shadow:0 0 40px rgba(255,255,255,.35);transform:scale(.35);transition:transform 5s ease-in-out}
+.narr{font-size:clamp(17px,2.4vw,21px);font-style:italic;max-width:560px;min-height:3em;margin:14px 0 0;line-height:1.4}
+.scap{position:absolute;left:16px;bottom:12px;margin:0;color:#fff;font-size:13px;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.fly{animation:fly 70s linear infinite}@keyframes fly{from{transform:translateX(-400px)}to{transform:translateX(2000px)}}
+.cloud{animation:cloud 140s linear infinite}@keyframes cloud{from{transform:translateX(-500px)}to{transform:translateX(1900px)}}
+.bob{animation:bob 4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(6px)}}
+.wave{animation:wave 9s ease-in-out infinite alternate}@keyframes wave{to{transform:translateX(-60px)}}
+.flap{transform-box:fill-box;transform-origin:center;animation:flap .45s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleX(.25)}}
+.flut{animation:flut 10s ease-in-out infinite alternate}@keyframes flut{to{transform:translate(90px,-50px)}}
+.tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.2}}
+.shim{animation:tw 5s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.fly,.cloud,.bob,.wave,.flap,.flut,.tw,.shim{animation:none}}
+.rate{width:100%;max-width:560px}.q{margin:0 0 18px}.q p{margin:0;font-weight:500}.q p span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.sum div{background:var(--card);border-radius:12px;padding:12px 14px}.sum small{display:block;color:var(--mute);font-size:13px}.sum b{font-size:20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.msg{min-height:22px;font-size:14px;color:var(--tea)}
+textarea{width:100%;height:120px;font:12px/1.4 "IBM Plex Mono",monospace;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:8px}
+</style></head><body>
+
+<main id="login">
+  <h1>Rutina diaria de registro</h1>
+  <p class="lead">Introduzca el identificador y la contraseña que le han asignado.</p>
+  <form class="box" id="lform">
+    <label class="f" for="lid">Identificador</label><input type="text" id="lid" autocomplete="username" autocapitalize="characters">
+    <label class="f" for="lpw" style="margin-top:12px">Contraseña</label><input type="password" id="lpw" autocomplete="current-password" style="width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px">
+    <button class="go" type="submit">Entrar</button>
+    <p class="msg" id="lmsg" style="color:var(--hot)"></p>
+    <p class="note" id="cfgwarn" hidden style="color:var(--hot)">Falta configurar la dirección de la hoja de datos en config.js.</p>
+  </form>
+</main>
+
+<main id="home" hidden>
+  <p class="note" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 12px">Participante <b class="mono" id="who"></b><button class="abort" id="logout">Salir</button></p>
+  <h1>Rutina diaria de registro</h1>
+  <p class="lead">Sesiones de 10 minutos, sentado. Puede hacer varias al día: deje al menos 15 minutos entre una y otra. La página guía cada fase, anota la fecha y la hora exacta de todo y envía los datos automáticamente al terminar.</p>
+
+  <div class="box">
+    <p style="margin:0 0 10px">Sesión nº <b class="mono" id="snum">1</b> en este dispositivo</p>
+    <p class="note" style="margin:0">La tarea se asigna al azar al empezar. Puede ser de concentración bajo presión, sencilla o de relajación. Use el altavoz a volumen medio o auriculares: algunas tareas tienen sonido.</p>
+  </div>
+
+  <div class="box">
+    <h2>Tenga presente</h2>
+    <ul style="margin:0;padding-left:20px">
+      <li>Verifique que la pulsera está grabando y bien ajustada en la muñeca no dominante.</li>
+      <li>Responda con la otra mano; el brazo de la pulsera queda apoyado y quieto.</li>
+      <li>Verifique que este dispositivo tiene la hora automática; es la que se usa para sincronizar con la pulsera.</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h2>¿Cuánto estrés sientes ahora?</h2>
+    <div class="scale" data-k="estres_previo" data-n="10"></div>
+    <div class="ends"><span>1 · nada</span><span>10 · máximo</span></div>
+  </div>
+
+  <div class="box">
+    <h2>En la última hora…</h2>
+    <div class="q"><p>¿Ha tomado café, té, refresco de cola o bebida energética?</p><div class="yn" data-k="cafeina"></div></div>
+    <div class="q" style="margin:0"><p>¿Ha hecho ejercicio físico (caminar rápido, subir escaleras, deporte)?</p><div class="yn" data-k="ejercicio"></div></div>
+  </div>
+
+  <div class="box" id="sleepbox" hidden>
+    <h2>Primera sesión de hoy</h2>
+    <div class="row">
+      <div><label class="f" for="bed">¿A qué hora se acostó anoche?</label><input type="time" id="bed" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div>
+      <div><label class="f" for="wake">¿A qué hora se levantó hoy?</label><input type="time" id="wake" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div>
+    </div>
+    <div class="q" style="margin-top:16px"><p>Ayer, ¿tuvo algún suceso estresante?</p><div class="yn" data-k="ev_estres"></div><div class="row" id="esdet" hidden style="margin-top:8px"><div><label class="f" for="esh">Hora aproximada de inicio</label><input type="time" id="esh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="esd">Duración aproximada</label><select id="esd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div>
+    <div class="q"><p>Ayer, ¿tuvo alguna situación relajante o una pausa para descansar?</p><div class="yn" data-k="ev_relax"></div><div class="row" id="rxdet" hidden style="margin-top:8px"><div><label class="f" for="rxh">Hora aproximada de inicio</label><input type="time" id="rxh" style="width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px"></div><div><label class="f" for="rxd">Duración aproximada</label><select id="rxd"><option value="">Elija…</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">120 min</option><option value="180">180 min</option></select></div></div></div>
+    <p class="note">Si hubo varios, indique el más importante. Estas preguntas solo aparecen en la primera sesión de cada día.</p>
+  </div>
+
+  <button class="go" id="start" disabled>Empezar sesión</button>
+  <div class="now"><span>Fecha y hora de este dispositivo</span><b class="mono" id="now">--:--:--</b></div>
+  <p class="note">Estructura: lectura 2 min, tarea 5 min, valoración (unos 30 s), recuperación 2 min y 1 min de respiración guiada. Unos 11 minutos en total.</p>
+
+  <details id="histbox"><summary>Sesiones realizadas en este dispositivo</summary><div id="hist"></div></details>
+</main>
+
+<section id="run" hidden>
+  <div class="top"><div class="l"><b id="pname">Basal</b><span class="mono" id="clock">2:00</span><button class="abort" id="abort">Interrumpir</button></div>
+    <div class="steps"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div id="stage"></div>
+</section>
+
+<main id="end" hidden>
+  <h1 id="endt">Sesión completada</h1>
+  <p class="lead">Los datos de la sesión se envían automáticamente al investigador. Conteste la pregunta sobre interrupciones para cerrar la sesión.</p>
+  <div class="sum" id="sum"></div>
+  <p class="msg" id="sync"></p>
+  <div class="box" id="incbox">
+    <h2>¿Hubo alguna interrupción durante la sesión?</h2>
+    <div id="inc">
+      <label class="chk"><input type="checkbox" value="ninguna"> Ninguna</label>
+      <label class="chk"><input type="checkbox" value="notificacion"> Notificación o mensaje</label>
+      <label class="chk"><input type="checkbox" value="llamada"> Llamada</label>
+      <label class="chk"><input type="checkbox" value="persona"> Alguien me habló o interrumpió</label>
+      <label class="chk"><input type="checkbox" value="ruido"> Ruido</label>
+      <label class="chk"><input type="checkbox" value="movimiento"> Moví el brazo de la pulsera</label>
+      <label class="chk"><input type="checkbox" value="otra"> Otra</label>
+    </div>
+    <label class="f" for="incd" style="margin-top:8px">Detalle: qué pasó y en qué fase o minuto, aproximadamente</label>
+    <textarea id="incd" style="height:80px;font:15px/1.4 'IBM Plex Sans',sans-serif"></textarea>
+    <button class="go" id="incsave">Guardar</button>
+    <p class="msg" id="incmsg"></p>
+  </div>
+  <button class="go" id="again">Terminar y volver al inicio</button>
+  <p class="msg" id="msg"></p>
+</main>
+
+<main id="panel" class="wide" hidden>
+  <p class="note" style="display:flex;justify-content:space-between;align-items:center;margin:0 0 12px">Panel del investigador<button class="abort" id="plogout">Salir</button></p>
+  <h1 id="ptitle">Registro del experimento</h1>
+  <p class="lead" id="pst">Conectando con la base de datos…</p>
+  <div class="sum" id="ptiles"></div>
+  <div class="box">
+    <h2>Estrés en la tarea según la condición</h2>
+    <div id="pbars"></div>
+    <p class="note">Media de la valoración de estrés (1–10) en las sesiones completas. Entre paréntesis, el número de sesiones.</p>
+  </div>
+  <div class="box">
+    <div class="row" style="align-items:end">
+      <div><label class="f" for="pfu">Participante</label><select id="pfu"></select></div>
+      <label class="chk"><input type="checkbox" id="pft"> Incluir sesiones de prueba e interrumpidas</label>
+    </div>
+    <div class="btns"><button class="go" id="pxs" style="flex:1 1 200px;margin:0">Descargar resumen CSV</button><button class="ghost" id="pxe">Descargar eventos CSV</button><button class="ghost" id="pxb">Descargar bloques CSV</button><button class="ghost" id="pxc">Copiar resumen</button></div>
+    <p class="msg" id="pmsg"></p>
+  </div>
+  <div class="box">
+    <h2>Exportar por participante</h2>
+    <div class="scroll"><table id="pusers"></table></div>
+    <p class="note">Cada fila descarga todas las sesiones de ese participante, incluidas las interrumpidas (columna «completa»).</p>
+  </div>
+  <h2>Sesiones</h2>
+  <div class="scroll"><table id="ptab"></table></div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PLAN='ACSRSARCRSCACRASASRCRCSA'.split('');
+const NAME={E:'Estrés progresivo (3 tareas)',A:'Aritmética contrarreloj',S:'Stroop con presión de tiempo',C:'Control sin presión (3 tareas)',R:'Relajación guiada por voz',N:'Relajación con sonidos de la naturaleza (8 rpm)'};
+const KEY={E:'estres_progresivo',A:'aritmetica',S:'stroop',C:'control',R:'relajacion_guiada',N:'relajacion_naturaleza'};
+const PH=['basal','tarea','valoracion','recuperacion','resp12'];
+const PHN={basal:'Basal',tarea:'Tarea',valoracion:'Valoración',recuperacion:'Recuperación',resp12:'Respiración guiada'};
+/* Participantes: identificador → SHA-256 de "ID:contraseña" */
+const USERS={"P01": "c14c7bbe8d582d76582adc48805e5c3be122c3db378048422e52b93a797a2005", "P02": "1c5fa80ce7b2c06058136a7b1e52c789e4335f49f01f1ad6f2d8ce8af84ffc2a", "P03": "7d76607d18355d383cc05158bc5733c16d6f863c5c76fb2a5e91f4b7d3d08b98", "P04": "f986a78870a738474bf48ac56050302b5741e878605c59089b35bf424cf3cf18", "P05": "aaae32de41e81d902fb1747651f897701779750a03e02acc7cd5ac2f73f6406b", "P06": "61e045729361ba389a55be44670d27b556012589f850a209a223a1512c4f7363", "P07": "8d9bc58443993c6e2fcb5df8f7e6020e3fcb2647e00705b31194e67756dc7547", "P08": "5f8fc4a08f733836b0eb1e306a6a78ddd0f57d561dd9ba5b01400f1257e0461e", "P09": "fd1fd97377621f9e4528b48172bad26f1fcd513afd7751a1044ea5fb42b3dcb3", "P10": "8e7dbd0f0cb902dd6061d44e8757b3a1a0185ad50d70197e3af0f58c8d807f2f", "P11": "64059da5f8c9c92801cdbf74a79a452cdf541f9a6f4aff86e556385a1e5944fb", "P12": "20b02b271ea8e75a3b3c645dd5ba1b1b85056d3471d9474639c8d81b0f1cc365", "P13": "601587e774845f66a74d53bd649bf59caed95aa03a3b32d0269cb13ea0ee0704", "P14": "2a1f7882f07402d149759bb7dc1eadd5356b4866eeefd92d76616631bf5a7674", "P15": "2c44299ae44263fb1b8fda38b1e487152cdbfeac2a1496a6318fcdaa75fd0d7a", "P16": "4004c448946e2ae03a8710a3261388eccc2db90d1bbf3247e82d7284ae8ef2f1", "P17": "f725e0edf72247734af831dd383d5d8baf32098c3f82ce035b49ec6106650b34", "P18": "6c039748664db26f63aad6eee0c6d7afac4c6b102ab7e85e55c92dad46012ddc", "P19": "236876dea9c9e7b1894636ee2f23132741131bb01d5b7d70ac0ff481744f73a6", "P20": "d8eb9d80c4f55a2c2c6e42247424fed687f1def12b36c7ef6886c76c4e61d135"};
+const ADMIN='83d4e99c7239108f6753083200e056751fd62f813b48051e6c069c412ded2110';
+let UID='',LS='';
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
+const stamp=t=>{const d=new Date(t);return[`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(),3)}`]};
+function load(){try{return JSON.parse(localStorage.getItem(LS))||{id:'',ses:[]}}catch(e){return{id:'',ses:[]}}}
+function store(x){try{localStorage.setItem(LS,JSON.stringify(x))}catch(e){}}
+let db={ses:[]},st={},log=[],audio=null,lock=null;
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+function tone(f,d,g){if(!audio)return;try{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const beep=()=>tone(180,.3,.3),soft=up=>tone(up?440:330,.5,.06);
+function ev(fase,evento,o={}){log.push({t:Date.now(),fase,evento,d:o.d??'',c:o.c??'',rt:o.rt??'',lim:o.lim??''})}
+
+/* escalas */
+function scales(root,obj,cb){root.querySelectorAll('.scale[data-n]').forEach(el=>{const n=+el.dataset.n,k=el.dataset.k;el.style.setProperty('--n',n);
+  el.innerHTML=Array.from({length:n},(_,i)=>`<button type="button" aria-pressed="false" data-v="${i+1}">${i+1}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;obj[k]=+b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb()})})}
+
+/* inicio */
+const pre={};
+const done=()=>db.ses.filter(s=>s.ok).length;
+const DESC={A:'Restas, sumas y productos contrarreloj. Busca inducir estrés.',S:'Nombrar el color de la tinta con poco tiempo. Busca inducir estrés.',C:'Sumas fáciles sin límite de tiempo. Sesión de control.',R:'Respirar siguiendo el círculo a 6 rpm. Relajación y respiración conocida.'};
+function fillDays(){$('#snum').textContent=db.ses.length+1}
+/* aleatorización por bloques: cada 4 sesiones válidas salen las 4 tareas en orden aleatorio */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function draw(){if(!Array.isArray(db.q)||!db.q.length)db.q=shuffle(['E','E','C','R','N']);return db.q[0]}
+const today=()=>stamp(Date.now())[0];
+const needSleep=()=>!(db.sleep&&db.sleep[today()]);
+function sleepUI(){const n=needSleep();$('#sleepbox').hidden=!n;if(n){['bed','wake','esh','esd','rxh','rxd'].forEach(id=>$('#'+id).value='')}}
+const hrs=(b,w)=>{if(!b||!w)return'';const[a,c]=b.split(':').map(Number),[d,e]=w.split(':').map(Number);return(((d*60+e)-(a*60+c)+1440)%1440/60).toFixed(1)};
+const evOK=p=>pre['ev_'+(p==='es'?'estres':'relax')]==='no'||(pre['ev_'+(p==='es'?'estres':'relax')]==='si'&&$('#'+p+'h').value&&$('#'+p+'d').value);
+function check(){$('#esdet').hidden=pre.ev_estres!=='si';$('#rxdet').hidden=pre.ev_relax!=='si';
+  $('#start').disabled=!(pre.estres_previo&&pre.cafeina&&pre.ejercicio&&(!needSleep()||($('#bed').value&&$('#wake').value&&evOK('es')&&evOK('rx'))))}
+['esh','esd','rxh','rxd'].forEach(id=>{$('#'+id).addEventListener('input',check);$('#'+id).addEventListener('change',check)});
+$('#bed').addEventListener('input',check);$('#wake').addEventListener('input',check);
+document.querySelectorAll('#home .yn').forEach(el=>{const k=el.dataset.k;el.className='scale';el.style.setProperty('--n',2);
+  el.innerHTML='<button type="button" aria-pressed="false" data-y="si">Sí</button><button type="button" aria-pressed="false" data-y="no">No</button>';
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pre[k]=b.dataset.y;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));check()})});
+function enter(id){UID=id;LS='rutina_pulsera_v3_'+id;db=load();$('#who').textContent=id;$('#login').hidden=true;$('#home').hidden=false;fillDays();hist();sleepUI();check();resync()}
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const id=$('#lid').value.trim().toUpperCase(),pw=$('#lpw').value;
+  let ok=false;try{const hsh=await sha(id+':'+pw);ok=id==='ADMIN'?hsh===ADMIN:!!USERS[id]&&hsh===USERS[id]}catch(x){$('#lmsg').textContent='Este navegador no permite comprobar la contraseña.';return}
+  if(!ok){$('#lmsg').textContent='Identificador o contraseña incorrectos.';return}
+  try{sessionStorage.setItem('rutina_uid',id);if(id==='ADMIN'){AK=pw;sessionStorage.setItem('rutina_ak',pw)}}catch(x){}if(id==='ADMIN')AK=pw;$('#lpw').value='';$('#lmsg').textContent='';id==='ADMIN'?openPanel():enter(id)});
+const out=()=>{clearInterval(ptimer);AK='';try{sessionStorage.removeItem('rutina_uid');sessionStorage.removeItem('rutina_ak')}catch(x){}UID='';$('#home').hidden=true;$('#panel').hidden=true;$('#login').hidden=false};
+$('#logout').addEventListener('click',out);$('#plogout').addEventListener('click',out);
+
+/* base de datos compartida */
+let dbp=null;
+function dbh(){if(!dbp)dbp=(async()=>{try{return window.claude?await window.claude.use('db'):null}catch(e){return null}})();return dbp}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function remote(rec){const s=rec.sum||{};return{participante:rec.uid,sesion:rec.n,condicion:KEY[rec.cond],tipo:rec.test?'prueba':'normal',completa:rec.ok||rec.test&&!rec.ab?1:0,
+  fecha:rec.fecha,hora_inicio:rec.hora,t0:rec.t0,...s,archivo:rec.file,eventos:rec.csv.trim().split('\n').slice(1).join('\n'),actualizado:Date.now()}}
+/* envío a la hoja de Google (Apps Script) */
+const API=()=>(window.RUTINA_API||'').trim();
+let chain=Promise.resolve();
+async function postSheet(rec){const url=API();if(!url)return false;const lines=rec.csv.trim().split('\n').slice(1),from=rec.sentEv||0,sum=remote(rec);delete sum.eventos;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({rid:rec.rid,cols:XCOLS,sum,ev:lines.slice(from)})});
+  const j=await r.json();if(j&&j.ok){rec.sentEv=lines.length;return true}throw new Error(j&&j.error||'error')}
+function sync(rec){chain=chain.then(async()=>{for(let i=0;i<3;i++){try{if(await postSheet(rec)){rec.sync=true;store(db);return true}break}catch(e){rec.err=String(e&&e.message||e);await sleep(1500*(i+1))}}
+  rec.sync=false;store(db);return false});return chain}
+async function resync(){for(const r of db.ses)if(r.rid&&!r.sync)await sync(r)}
+try{if(!API())$('#cfgwarn').hidden=false}catch(e){}
+
+/* panel */
+let unsub=null,rows=[];
+const PCOLS=[['participante','Part.'],['sesion','Nº'],['fecha','Fecha'],['dia_semana','Día'],['hora_inicio','Inicio'],['condicion','Tarea'],['combinacion','Combinación'],['estado','Estado'],['estres_previo','Estrés previo'],['cafeina','Cafeína'],['ejercicio','Ejercicio'],['hora_acostarse','Se acostó'],['hora_levantarse','Se levantó'],['horas_sueno','Horas sueño'],['estres_ayer','Estrés ayer'],['estres_ayer_hora','Hora'],['estres_ayer_min','Min'],['relax_ayer','Descanso ayer'],['relax_ayer_hora','Hora'],['relax_ayer_min','Min'],['valencia','Agrado'],['activacion','Activación'],['estres_tarea','Estrés tarea'],['aciertos','Aciertos'],['fallos','Fallos'],['acierto_pct','Acierto %'],['rt_medio_ms','RT medio ms'],['incidencias','Incidencias'],['incidencias_detalle','Detalle']];
+const XCOLS=['participante','sesion','condicion','combinacion','tipo','completa','fecha','dia_semana','hora_inicio','t0_epoch_ms','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','resp12_ini','resp_guiada_rpm','fin','duracion_s','estres_previo','cafeina','ejercicio','hora_acostarse','hora_levantarse','horas_sueno','estres_ayer','estres_ayer_hora','estres_ayer_min','relax_ayer','relax_ayer_hora','relax_ayer_min','valencia','activacion','estres_tarea','ensayos','aciertos','fallos','tiempos_agotados','acierto_pct','rt_medio_ms','b1_tarea','b1_ini','b1_rt_medio_ms','b1_ensayos','b1_aciertos','b1_fallos','b2_tarea','b2_ini','b2_rt_medio_ms','b2_ensayos','b2_aciertos','b2_fallos','b3_tarea','b3_ini','b3_rt_medio_ms','b3_ensayos','b3_aciertos','b3_fallos','reinicios_serie','serie_inicio','serie_resta','incidencias','incidencias_detalle','archivo'];
+const wd=f=>{try{const d=new Date(f+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('es-ES',{weekday:'long'})}catch(e){return''}};
+const cell=v=>v==null?'':String(v).replace(/[;\r\n]+/g,' ');
+let AK='',ptimer=0;
+async function loadRows(){const url=API();if(!url){$('#pst').textContent='Falta configurar la dirección de la hoja de datos en config.js.';return}
+  try{const r=await fetch(url+'?a=list&k='+encodeURIComponent(AK));const j=await r.json();
+    if(!j.ok){$('#pst').textContent=j.error==='clave'?'La clave de administrador no coincide con la del script de Google.':'Error al leer la hoja: '+(j.error||'');return}
+    rows=j.rows.map(r=>{r.id=r.rid;r.t0=+r.t0_epoch_ms||0;r.completa=+r.completa||0;r.sesion=+r.sesion||r.sesion;r.dia_semana=r.dia_semana||wd(r.fecha);return r});
+    $('#pst').textContent='Datos de la hoja de Google · actualizado a las '+stamp(Date.now())[1].slice(0,8)+' (se actualiza cada 30 s)';renderPanel()}
+  catch(e){$('#pst').textContent='No se pudo conectar con la hoja de Google. Se reintentará en 30 s.'}}
+async function openPanel(){$('#login').hidden=true;$('#home').hidden=true;$('#panel').hidden=false;
+  if(!AK){try{AK=sessionStorage.getItem('rutina_ak')||''}catch(e){}}
+  $('#pst').textContent='Cargando datos…';await loadRows();clearInterval(ptimer);ptimer=setInterval(loadRows,30000)}
+const evCache={};
+async function evLines(p){const k=p||'*';if(evCache[k]&&Date.now()-evCache[k].t<30000)return evCache[k].l;
+  const r=await fetch(API()+'?a=ev&k='+encodeURIComponent(AK)+(p?'&p='+encodeURIComponent(p):''));const j=await r.json();if(!j.ok)throw new Error(j.error);
+  const l=String(j.csv||'').split('\n').filter(Boolean);evCache[k]={t:Date.now(),l};return l}
+async function evCSV(v,p){const want=new Set(v.map(r=>r.participante+'|'+r.sesion));const l=await evLines(p);
+  return EVH+'\n'+l.filter(x=>{const c=x.split(';');return want.has(c[0]+'|'+c[1])}).join('\n')+'\n'}
+function view(){const u=$('#pfu').value,all=$('#pft').checked;
+  return rows.filter(r=>(!u||r.participante===u)&&(all||(r.tipo==='normal'&&r.completa))).sort((a,b)=>(b.t0||0)-(a.t0||0))}
+function renderPanel(){renderUsers();const sel=$('#pfu'),cur=sel.value,us=[...new Set(rows.map(r=>String(r.participante)))].sort();
+  sel.innerHTML='<option value="">Todos</option>'+us.map(u=>`<option${u===cur?' selected':''}>${esc(u)}</option>`).join('');
+  const v=view(),ok=rows.filter(r=>r.tipo==='normal'&&r.completa&&(!sel.value||r.participante===sel.value));
+  const days=new Set(ok.map(r=>r.fecha)).size,last=v[0];
+  const cnt=c=>ok.filter(r=>r.condicion===KEY[c]).length;
+  $('#ptiles').innerHTML=[['Sesiones completas',ok.length],['Días con registro',days],['Estrés progresivo',cnt('E')+cnt('A')+cnt('S')],['Control',cnt('C')],['Relajación voz · naturaleza',cnt('R')+' · '+cnt('N')],['Última sesión',last?last.fecha+' '+String(last.hora_inicio).slice(0,5):'—']]
+    .map(([k,x])=>`<div><small>${esc(k)}</small><b>${esc(x)}</b></div>`).join('');
+  $('#pbars').innerHTML=['E','C','R','N'].map(c=>{const xs=ok.filter(r=>r.condicion===KEY[c]&&r.estres_tarea!=='').map(r=>+r.estres_tarea);const m=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:0;
+    return`<div class="bar${c==='E'?' s':''}"><span>${NAME[c].split(' (')[0]}</span><div><i style="width:${m*10}%"></i></div><b class="mono">${xs.length?m.toFixed(1):'—'} <small>(${xs.length})</small></b></div>`}).join('');
+  $('#ptab').innerHTML=!v.length?'<tr><td>Todavía no hay sesiones que mostrar.</td></tr>':'<tr>'+PCOLS.map(c=>`<th>${c[1]}</th>`).join('')+'<th></th></tr>'+
+    v.map(r=>'<tr>'+PCOLS.map(([k])=>{const x=k==='estado'?(r.tipo==='prueba'?'prueba':r.completa?'completa':'interrumpida'):r[k];return`<td class="${typeof x==='number'?'n':k==='incidencias_detalle'?'w':''}">${esc(x??'')}</td>`}).join('')+`<td><button class="abort" data-ev="${esc(r.id)}">Eventos</button></td></tr>`).join('')}
+function renderUsers(){const ids=[...new Set(Object.keys(USERS).concat(rows.map(r=>String(r.participante))))].sort();
+  $('#pusers').innerHTML='<tr><th>Participante</th><th>Completas</th><th>Estrés</th><th>Control</th><th>Relajación</th><th>Última sesión</th><th></th></tr>'+ids.map(u=>{const rs=rows.filter(r=>String(r.participante)===u),ok=rs.filter(r=>r.tipo==='normal'&&r.completa),c=k=>ok.filter(r=>k.includes(r.condicion)).length,last=rs.sort((a,b)=>(b.t0||0)-(a.t0||0))[0];
+    return`<tr><td><b>${esc(u)}</b></td><td class="n">${ok.length}</td><td class="n">${c(['estres_progresivo','aritmetica','stroop'])}</td><td class="n">${c(['control'])}</td><td class="n">${c(['relajacion_guiada','relajacion_naturaleza','respiracion'])}</td><td>${last?esc(last.fecha+' '+String(last.hora_inicio).slice(0,5)):'—'}</td><td style="white-space:nowrap"><button class="abort" data-us="${esc(u)}"${rs.length?'':' disabled'}>Resumen CSV</button> <button class="abort" data-ue="${esc(u)}"${rs.length?'':' disabled'}>Eventos CSV</button> <button class="abort" data-ub="${esc(u)}"${rs.length?'':' disabled'}>Bloques CSV</button></td></tr>`}).join('')}
+$('#pusers').addEventListener('click',async e=>{const b=e.target.closest('[data-us],[data-ue],[data-ub]');if(!b)return;const u=b.dataset.us||b.dataset.ue||b.dataset.ub,rs=rows.filter(r=>String(r.participante)===u).sort((a,b)=>(a.t0||0)-(b.t0||0));
+  const ok=b.dataset.ub?await save(`bloques_${u}_${stamp(Date.now())[0]}.csv`,blkCSV(rs)):b.dataset.us?await save(`resumen_${u}_${stamp(Date.now())[0]}.csv`,sumCSV(rs)):await save(`eventos_${u}_${stamp(Date.now())[0]}.csv`,await evCSV(rs,u).catch(()=>''));b.textContent=ok?'Descargado':'Error'});
+/* un registro por bloque de tarea, con participante, sesión y fecha */
+const BH=['participante','sesion','condicion','combinacion','tipo','completa','fecha','dia_semana','bloque','tarea','inicio','ensayos','aciertos','fallos','rt_medio_ms','estres_tarea'];
+function blkCSV(v){const out=[];v.forEach(r=>[1,2,3].forEach(i=>{if(!r['b'+i+'_tarea'])return;out.push([r.participante,r.sesion,r.condicion,r.combinacion,r.tipo,r.completa,r.fecha,r.dia_semana,i,r['b'+i+'_tarea'],r['b'+i+'_ini'],r['b'+i+'_ensayos'],r['b'+i+'_aciertos'],r['b'+i+'_fallos'],r['b'+i+'_rt_medio_ms'],r.estres_tarea].map(cell).join(';'))}));return BH.join(';')+'\n'+out.join('\n')+'\n'}
+function sumCSV(v){return XCOLS.join(';')+'\n'+v.map(r=>XCOLS.map(k=>cell(r[k])).join(';')).join('\n')+'\n'}
+const EVH='participante;sesion;condicion;t_epoch_ms;fecha;hora;fase;evento;detalle;correcto;rt_ms;limite_ms';
+const tag=()=>($('#pfu').value||'todos')+'_'+stamp(Date.now())[0];
+$('#pfu').addEventListener('change',renderPanel);$('#pft').addEventListener('change',renderPanel);
+$('#pxs').addEventListener('click',async()=>{$('#pmsg').textContent=await save(`resumen_${tag()}.csv`,sumCSV(view()))?'Resumen descargado ('+view().length+' sesiones).':'No se pudo descargar: use «Copiar resumen».'});
+$('#pxb').addEventListener('click',async()=>{const v=view().slice().reverse();$('#pmsg').textContent=await save(`bloques_${tag()}.csv`,blkCSV(v))?'Bloques descargados.':'No se pudo descargar.'});
+$('#pxe').addEventListener('click',async()=>{$('#pmsg').textContent='Preparando eventos…';$('#pmsg').textContent=await save(`eventos_${tag()}.csv`,await evCSV(view(),$('#pfu').value).catch(()=>''))?'Eventos descargados.':'No se pudo descargar.'});
+$('#pxc').addEventListener('click',async()=>{$('#pmsg').textContent=await copy(sumCSV(view()))?'Resumen copiado.':'No se pudo copiar.'});
+$('#ptab').addEventListener('click',async e=>{const b=e.target.closest('[data-ev]');if(!b)return;const r=rows.find(x=>x.id===b.dataset.ev);if(!r)return;
+  b.textContent=await save(`${r.participante}_sesion${pad(r.sesion,3)}_${r.fecha}_${r.condicion}.csv`,await evCSV([r],r.participante).catch(()=>''))?'Descargado':'Error'});
+const SUMH=['participante','sesion','condicion','tipo','fecha','hora_inicio','basal_ini','tarea_ini','valoracion_ini','recuperacion_ini','fin','completa','estres_previo','cafeina','ejercicio','valencia','activacion','estres_tarea','ensayos','aciertos','acierto_pct','rt_medio_ms','incidencias','incidencias_detalle','archivo'];
+function summaryCSV(){return SUMH.join(';')+'\n'+db.ses.map(s=>SUMH.map(k=>k==='condicion'?KEY[s.cond]:k==='tipo'?(s.test?'prueba':'normal'):k==='completa'?(s.ok||s.test&&!s.ab?1:0):k==='archivo'?s.file:k==='participante'?UID:(s.sum?.[k]??(k==='sesion'?s.n:k==='fecha'?s.fecha:k==='hora_inicio'?s.hora:''))).join(';')).join('\n')+'\n'}
+function eventsCSV(){const rows=db.ses.map(s=>s.csv.trim().split('\n'));return(rows[0]?.[0]||'')+'\n'+rows.map(r=>r.slice(1).join('\n')).join('\n')+'\n'}
+function hist(){const h=$('#hist');if(!db.ses.length){h.innerHTML='<p class="note">Todavía no hay sesiones.</p>';return}
+  h.innerHTML=db.ses.map((s,i)=>`<div class="hist"><span>nº ${s.n} · ${esc(s.fecha)} ${esc(s.hora)} · ${esc(NAME[s.cond])}${s.test?' · prueba':s.ok?'':' · interrumpida'}</span><small>${s.sync?'enviada':'pendiente de envío'}</small></div>`).reverse().join('')}
+scales($('#home'),pre,check);
+try{const u=sessionStorage.getItem('rutina_uid');if(u==='ADMIN')openPanel();else if(u&&USERS[u])enter(u)}catch(x){}
+setInterval(()=>{const d=new Date();$('#now').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'})+' · '+stamp(d.getTime())[1].slice(0,8)},250);
+
+/* sesión */
+$('#start').addEventListener('click',start);
+$('#abort').addEventListener('click',()=>{st.aborted=true;ev(st.phase,'interrupcion');st.wake&&st.wake()});
+document.addEventListener('visibilitychange',()=>{if(st.running)ev(st.phase,document.hidden?'pantalla_oculta':'pantalla_visible')});
+
+async function start(){
+  const test=false,n=db.ses.length+1,cond=test?'ASCR'[Math.floor(Math.random()*4)]:draw();store(db);
+  st={n,cond,test,r:{},running:true,phase:'inicio',t0:Date.now()};log=[];
+  try{audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){audio=null}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
+  ttsH();
+  try{lock=await navigator.wakeLock?.request('screen')}catch(e){lock=null}
+  if(needSleep()){db.sleep=db.sleep||{};const g=(p,k)=>pre[k]==='si'?[$('#'+p+'h').value,$('#'+p+'d').value]:['',''];const[eh,ed]=g('es','ev_estres'),[rh,rd]=g('rx','ev_relax');
+    db.sleep[today()]={bed:$('#bed').value,wake:$('#wake').value,es:pre.ev_estres,esh:eh,esd:ed,rx:pre.ev_relax,rxh:rh,rxd:rd};store(db)}
+  const sl=db.sleep[today()];st.sleep=sl;
+  ev('inicio','sueno',{d:`hora_acostarse=${sl.bed}|hora_levantarse=${sl.wake}|horas_sueno=${hrs(sl.bed,sl.wake)}`});
+  ev('inicio','dia_anterior',{d:`estres=${sl.es??''}|estres_hora=${sl.esh??''}|estres_min=${sl.esd??''}|relax=${sl.rx??''}|relax_hora=${sl.rxh??''}|relax_min=${sl.rxd??''}`});
+  ev('inicio','sesion_inicio',{d:`sesion=${n}|condicion=${KEY[cond]}|modo=${test?'prueba':'normal'}|estres_previo=${pre.estres_previo}|cafeina=${pre.cafeina}|ejercicio=${pre.ejercicio}`});
+  $('#home').hidden=true;$('#run').hidden=false;window.scrollTo(0,0);
+  const D=window.__RUTINA_D||{b:120,t:300,r:120,g:60};st.dur=D;
+  const noisy=f=>s=>{const stop=f(s),nz=stressSnd();return()=>{stop();nz.stop()}};
+  const T={E:s=>{const nz=stressSnd(),combo=stressCombo(),lv=combo.length===2?[0,2]:[0,1,2];st.combo=combo.map(c=>c.k).join('+');ev('tarea','combinacion',{d:st.combo});
+      const stop=blocks(s,combo.map((c,i)=>({n:c.k+'|ruido_'+['bajo','medio','alto'][lv[i]],t:c.t,lv:lv[i],sub:['Empezamos.','Más difícil y con más ruido.','Nivel máximo: más rápido y más ruido.'][i],m:x=>{nz.level(lv[i]);return c.m(x)}})));return()=>{stop();nz.stop()}},
+    C:s=>{const combo=ctrlCombo();st.combo=combo.map(c=>c.k).join('+');ev('tarea','combinacion',{d:st.combo});return blocks(s,combo.map((c,i)=>({n:c.k,t:c.t,m:c.m})))},
+    A:noisy(s=>arith(s,false)),S:noisy(stroop),R:s=>breath(s,'R'),N:s=>breath(s,'N')}[cond];
+  await phase('basal',D.b,neutral);
+  if(!st.aborted)await phase('tarea',D.t,T);
+  if(!st.aborted)await rating();
+  if(!st.aborted)await phase('recuperacion',D.r,neutral);
+  if(!st.aborted)await phase('resp12',D.g??60,paced12);
+  finish();
+}
+function bar(name){st.phase=name;$('#pname').textContent=PHN[name];const k=PH.indexOf(name);document.querySelectorAll('.steps i').forEach((x,i)=>x.className=i<k?'done':i===k?'on':'')}
+function phase(name,secs,mount){return new Promise(res=>{
+  bar(name);ev(name,'fase_inicio',{d:'duracion_s='+secs});
+  const stage=$('#stage');stage.innerHTML='';const stop=mount(stage)||(()=>{});
+  const end=performance.now()+secs*1000;let iv=0,done=false;
+  const tick=()=>{const left=Math.max(0,end-performance.now());$('#clock').textContent=fmt(left);
+    if(!done&&(st.aborted||left<=0)){done=true;clearInterval(iv);stop();ev(name,'fase_fin');res()}};
+  st.wake=tick;iv=setInterval(tick,200);tick()})}
+const FACTS=["El agua del mar es salada porque los ríos arrastran durante millones de años pequeñas cantidades de minerales de las rocas. Al evaporarse el agua, la sal se queda en el océano.", "La Luna se aleja de la Tierra unos cuatro centímetros cada año. Los astronautas del programa Apolo dejaron espejos en su superficie que permiten medir esa distancia con láser.", "Un día en Venus dura más que un año en Venus: el planeta tarda más en girar sobre sí mismo que en dar una vuelta completa alrededor del Sol.", "El monte Everest crece unos pocos milímetros cada año porque la placa tectónica de la India sigue empujando contra la de Asia.", "La luz del Sol tarda unos ocho minutos en llegar a la Tierra. Cuando miramos el Sol, lo vemos tal como era hace esos ocho minutos.", "El río Amazonas lleva más agua que cualquier otro río del mundo. En su desembocadura el agua dulce se adentra muchos kilómetros en el océano Atlántico.", "Los anillos de Saturno están formados sobre todo por trozos de hielo y roca. Aunque miden cientos de miles de kilómetros de ancho, en muchas zonas tienen solo unas decenas de metros de grosor.", "El desierto de Atacama, en Chile, es uno de los lugares más secos del planeta. Por su cielo despejado allí se han instalado algunos de los telescopios más grandes del mundo.", "Islandia está situada sobre la dorsal mesoatlántica, la frontera entre dos placas tectónicas. Por eso la isla se ensancha lentamente, unos dos centímetros al año.", "El lago Baikal, en Siberia, es el lago más profundo del mundo. Contiene aproximadamente una quinta parte del agua dulce líquida de la superficie terrestre.", "La Tierra no es una esfera perfecta: está ligeramente achatada por los polos y ensanchada en el ecuador debido a su rotación.", "Júpiter es tan grande que dentro de él cabrían más de mil planetas como la Tierra. Su famosa Gran Mancha Roja es una tormenta que se observa desde hace más de ciento cincuenta años.", "Las auroras boreales se producen cuando partículas que llegan del Sol chocan con los gases de la atmósfera. El oxígeno produce sobre todo luz verde y el nitrógeno tonos azulados y morados.", "El océano Pacífico es más grande que todas las tierras emergidas del planeta juntas. Su nombre se lo dio Fernando de Magallanes porque lo encontró en calma.", "En la Antártida está la mayor reserva de hielo del planeta. En algunos puntos la capa de hielo supera los cuatro kilómetros de espesor.", "El Sahara no siempre fue un desierto. Hace unos diez mil años tenía lagos, praderas y abundante vegetación, como muestran las pinturas rupestres de la zona.", "Las estrellas que vemos de noche parecen inmóviles, pero todas se mueven. Dentro de muchos miles de años las constelaciones tendrán formas diferentes.", "La Vía Láctea tiene forma de espiral y el Sistema Solar está en uno de sus brazos, a bastante distancia del centro.", "El punto más profundo del océano es la fosa de las Marianas, en el Pacífico. Su fondo está a casi once kilómetros bajo la superficie.", "Marte tiene el volcán más alto conocido del Sistema Solar, el Monte Olimpo. Su altura es más de dos veces y media la del Everest.", "Las mareas se deben sobre todo a la atracción de la Luna sobre el agua de los océanos. El Sol también influye, aunque en menor medida.", "Groenlandia es la isla más grande del mundo que no se considera un continente. La mayor parte de su superficie está cubierta por una gruesa capa de hielo.", "El río Nilo atraviesa once países antes de desembocar en el mar Mediterráneo. Durante milenios sus crecidas anuales fertilizaron las tierras de Egipto.", "Un rayo calienta el aire que atraviesa a temperaturas varias veces superiores a las de la superficie del Sol. El trueno es el sonido de ese aire expandiéndose de golpe.", "Los copos de nieve suelen tener seis brazos porque las moléculas de agua, al congelarse, se ordenan en una estructura hexagonal.", "El arcoíris aparece cuando la luz del Sol atraviesa gotas de agua y se separa en colores. Para verlo hay que tener el Sol a la espalda.", "La cordillera de los Andes es la más larga del mundo sobre tierra firme. Recorre unos siete mil kilómetros a lo largo de Sudamérica.", "El estrecho de Gibraltar separa Europa de África por apenas catorce kilómetros en su punto más estrecho.", "Mercurio es el planeta más cercano al Sol, pero no el más caliente. Venus lo supera porque su densa atmósfera retiene el calor.", "La niebla es en realidad una nube que se forma a ras de suelo, cuando el aire húmedo se enfría y el vapor se condensa en gotitas diminutas.", "Las Islas Canarias tienen origen volcánico. El Teide, en Tenerife, es el pico más alto de España y uno de los volcanes más altos del océano Atlántico.", "El cielo es azul porque la atmósfera dispersa más la luz azul del Sol que la roja. Al atardecer la luz atraviesa más aire y predominan los tonos naranjas.", "El Gran Cañón del Colorado fue excavado por el río Colorado durante millones de años. En sus paredes se pueden ver capas de roca de épocas muy distintas.", "La Tierra gira a unos mil seiscientos kilómetros por hora en el ecuador, pero no lo notamos porque todo lo que nos rodea gira con nosotros.", "El agua es una de las pocas sustancias que ocupa más volumen en estado sólido que en estado líquido. Por eso el hielo flota sobre el agua.", "El cometa Halley se puede ver desde la Tierra aproximadamente cada setenta y cinco años. Su próxima aparición está prevista para el año 2061.", "Neptuno fue descubierto gracias a las matemáticas: los astrónomos calcularon dónde debía estar observando las irregularidades en la órbita de Urano.", "El mar Muerto está a más de cuatrocientos metros por debajo del nivel del mar. Su agua es tan salada que las personas flotan en ella sin esfuerzo.", "Las dunas de arena se desplazan lentamente empujadas por el viento. Algunas avanzan varios metros cada año.", "El Sol representa más del noventa y nueve por ciento de toda la masa del Sistema Solar.", "El papel se inventó en China hace unos dos mil años. Durante siglos su técnica de fabricación se mantuvo en secreto antes de llegar al mundo árabe y después a Europa.", "La imprenta de tipos móviles de Gutenberg se desarrolló hacia 1450. Uno de sus primeros libros impresos fue una Biblia de la que se conservan unas pocas decenas de ejemplares.", "Los primeros relojes mecánicos aparecieron en las torres de iglesias europeas en la Edad Media. Muchos no tenían agujas: solo daban la hora con campanadas.", "El lápiz no contiene plomo, aunque en algunos idiomas se le siga llamando así. Su mina está hecha de grafito mezclado con arcilla.", "La cremallera tardó décadas en popularizarse. Al principio se usaba sobre todo en botas y bolsas, y solo más tarde se incorporó a la ropa.", "El vidrio se fabrica fundiendo arena a temperaturas muy altas. Los romanos ya dominaban la técnica de soplar vidrio para hacer recipientes.", "Las gafas para corregir la vista aparecieron en Italia a finales del siglo XIII. Las primeras se sujetaban sobre la nariz o se sostenían con la mano.", "El primer sello postal adhesivo, el Penny Black, se emitió en el Reino Unido en 1840 y mostraba el perfil de la reina Victoria.", "Los botones existían mucho antes que los ojales. Durante siglos se usaron como adorno antes de servir para abrochar la ropa.", "La bicicleta empezó como un artefacto sin pedales que se impulsaba con los pies en el suelo. Los pedales y la cadena llegaron décadas después.", "El código Morse representa cada letra con combinaciones de puntos y rayas. Durante más de un siglo fue la forma habitual de enviar mensajes por telégrafo.", "El paraguas plegable con varillas metálicas se popularizó en el siglo XIX. Antes, los paraguas eran pesados y se hacían con madera y tela encerada.", "Los primeros mapas que se conservan se grabaron en tablillas de arcilla en Mesopotamia hace más de dos mil quinientos años.", "La palabra robot procede del checo y aparece por primera vez en una obra de teatro de Karel Čapek estrenada en 1921.", "El primer diccionario de la lengua española de la Real Academia se publicó en el siglo XVIII y se conoce como Diccionario de autoridades.", "La rueda de molino fue una de las primeras máquinas en aprovechar la fuerza del agua o del viento para moler grano.", "Los semáforos modernos con luces de colores se instalaron a principios del siglo XX. Antes, algunos cruces se regulaban con señales movidas a mano.", "El ladrillo es uno de los materiales de construcción más antiguos. Los primeros se secaban al sol y después se aprendió a cocerlos en hornos.", "El reloj de arena se usó durante siglos en los barcos para medir el tiempo de las guardias y calcular la velocidad de navegación.", "Los primeros libros se escribían a mano en rollos de papiro. El formato de páginas cosidas, llamado códice, se impuso más tarde por ser más cómodo de consultar.", "La brújula aprovecha el campo magnético de la Tierra. Su aguja apunta hacia el polo norte magnético, que no coincide exactamente con el polo norte geográfico.", "El metro como unidad de medida se definió en Francia a finales del siglo XVIII a partir de la longitud del meridiano terrestre.", "Las velas de cera de abeja eran un lujo en la Edad Media. La mayoría de la gente usaba velas de sebo, que daban más humo y olor.", "El primer tren de pasajeros de España unió Barcelona y Mataró en 1848.", "Los puentes colgantes sostienen el tablero con cables que cuelgan de grandes torres. Algunos superan los mil metros entre torre y torre.", "El hormigón ya lo usaban los romanos. El Panteón de Roma tiene una cúpula de hormigón que sigue en pie casi dos mil años después.", "La tinta china se fabricaba mezclando hollín con cola animal y se vendía en barras sólidas que se disolvían con agua.", "Según la explicación más extendida, el teclado de las máquinas de escribir se ordenó para que ciertas letras muy usadas no quedaran juntas y las varillas no se atascaran.", "Los faros guían a los barcos desde hace más de dos mil años. El de Alejandría fue considerado una de las siete maravillas del mundo antiguo.", "La fotografía más antigua que se conserva se tomó hacia 1826 desde una ventana en Francia y necesitó una exposición de muchas horas.", "Las primeras monedas se acuñaron en Lidia, en la actual Turquía, hace unos dos mil seiscientos años, con una mezcla natural de oro y plata.", "Los relojes de sol marcan la hora con la sombra de una varilla. Su lectura cambia según la estación y el lugar donde se coloquen.", "El aceite de oliva se produce en el Mediterráneo desde la Antigüedad. España es hoy el mayor productor del mundo.", "La palabra ojalá procede del árabe y originalmente significaba algo parecido a si Dios quiere.", "El alfabeto latino que usamos procede del griego, a través de los etruscos. El griego, a su vez, se inspiró en el alfabeto fenicio.", "El acueducto de Segovia se construyó en época romana con bloques de granito colocados sin argamasa, y aun así sigue en pie.", "Los primeros lápices de colores se fabricaron mezclando pigmentos con cera o arcilla. Hoy existen cajas con más de cien tonos distintos.", "El calendario que usamos se llama gregoriano porque lo promulgó el papa Gregorio XIII en 1582, corrigiendo un pequeño desfase del calendario anterior.", "Galileo fue uno de los primeros en apuntar un telescopio al cielo. Con él descubrió cuatro lunas de Júpiter en 1610.", "En los barcos antiguos la velocidad se medía con una cuerda con nudos que se lanzaba al agua. De ahí viene la unidad llamada nudo.", "Los girasoles jóvenes siguen el movimiento del Sol durante el día. Cuando maduran, la mayoría se quedan orientados hacia el este.", "El bambú es una de las plantas que más rápido crecen. Algunas especies pueden crecer casi un metro en un solo día.", "Las secuoyas gigantes de California están entre los seres vivos más grandes del planeta. Algunas tienen más de dos mil años.", "El café procede originalmente de Etiopía. Desde allí pasó a Yemen y después se extendió por todo el mundo.", "El tomate llegó a Europa desde América en el siglo XVI. Al principio se cultivaba como planta ornamental.", "La vainilla es el fruto de una orquídea. Sus flores se polinizan a mano en muchas plantaciones porque el insecto que lo hace de forma natural solo vive en México.", "Los cactus almacenan agua en sus tallos y tienen espinas en lugar de hojas, lo que les ayuda a perder menos agua en el desierto.", "El chocolate se elabora a partir de las semillas del cacao, que crecen en vainas pegadas directamente al tronco del árbol.", "Un roble adulto puede producir miles de bellotas en un solo año, aunque solo unas pocas llegan a convertirse en árboles.", "La patata llegó a Europa desde los Andes. Hoy se cultivan miles de variedades distintas en todo el mundo.", "Las hojas cambian de color en otoño porque la clorofila, que les da el color verde, se descompone y dejan ver otros pigmentos amarillos y naranjas.", "El arroz es el alimento básico de más de la mitad de la población mundial. Se cultiva en todos los continentes salvo en la Antártida.", "Las fresas son la única fruta común que lleva las semillas por fuera. Cada puntito de la superficie es en realidad un pequeño fruto.", "El trigo fue una de las primeras plantas cultivadas por el ser humano, hace unos diez mil años, en la región del Creciente Fértil.", "Los anillos de los troncos permiten saber la edad de un árbol. Los anillos anchos corresponden a años con buen tiempo y los estrechos a años más secos.", "El azafrán se obtiene de los estigmas de una flor. Hace falta recoger a mano miles de flores para conseguir unos pocos gramos.", "Las palmeras no tienen anillos de crecimiento como otros árboles, porque su tronco crece de una manera diferente.", "El limón y la naranja proceden del sudeste de Asia. Llegaron al Mediterráneo a través de las rutas comerciales hace siglos.", "El maíz se domesticó en México hace miles de años a partir de una planta silvestre llamada teosinte, que tenía mazorcas diminutas.", "Algunas semillas pueden germinar después de cientos de años. Se han hecho crecer palmeras a partir de semillas de dátil de unos dos mil años.", "El té es la bebida más consumida del mundo después del agua. Se cultiva sobre todo en Asia, en laderas de clima húmedo.", "Los nenúfares tienen las hojas cubiertas de una capa cerosa que repele el agua, lo que les ayuda a flotar y a mantenerse secas.", "Los olivos pueden vivir muchísimos siglos. En el Mediterráneo hay ejemplares a los que se atribuyen más de mil años.", "La piña no crece en los árboles: es el fruto de una planta baja que forma una roseta de hojas en el suelo.", "El aguacate tiene su origen en México y Centroamérica. Su nombre procede de la palabra náhuatl ahuacatl.", "Los musgos no tienen raíces verdaderas: absorben el agua directamente por toda su superficie.", "La canela es la corteza seca de un árbol. Al secarse se enrolla y forma los típicos palitos.", "Las lavandas se cultivan desde hace siglos por su aroma. En la Provenza francesa sus campos tiñen de morado el paisaje a principios del verano.", "El cacahuete no es un fruto seco de árbol: es una legumbre que madura bajo tierra.", "Los bosques de manglares crecen en la orilla del mar, con raíces que quedan al aire cuando baja la marea.", "El ajo y la cebolla pertenecen a la misma familia de plantas. Se cultivan desde hace miles de años.", "Algunas flores solo se abren de noche y son polinizadas por polillas atraídas por su perfume.", "El corcho se obtiene de la corteza del alcornoque. Se le quita cada nueve o diez años sin necesidad de talar el árbol.", "La miel bien guardada prácticamente no se estropea. En tumbas del antiguo Egipto se han encontrado tarros de miel de miles de años.", "Las manzanas que comemos proceden de manzanos silvestres de Asia central, en la zona del actual Kazajistán.", "El kiwi también se llama grosella china. Su nombre actual se lo dieron en Nueva Zelanda para venderlo en otros países.", "Una sola planta de calabaza puede extender sus tallos varios metros por el suelo en pocas semanas.", "Los árboles de hoja perenne también renuevan sus hojas, pero lo hacen poco a poco, de modo que nunca se quedan desnudos.", "Las orquídeas forman una de las familias de plantas con flores más numerosas, con decenas de miles de especies.", "El pan se hace con harina, agua, sal y levadura. La levadura produce pequeñas burbujas de gas que hacen que la masa suba.", "Las ballenas jorobadas cantan canciones largas y complejas que van cambiando poco a poco de un año a otro.", "Los pulpos tienen tres corazones y sangre de color azul, porque usan cobre en lugar de hierro para transportar el oxígeno.", "Las nutrias marinas a veces se toman de las patas mientras duermen flotando, para no separarse con la corriente.", "Los flamencos son rosados por los pigmentos de las algas y los pequeños crustáceos que comen. Al nacer sus plumas son grises.", "Las abejas se comunican la ubicación de las flores mediante una danza. El ángulo y la duración indican la dirección y la distancia.", "Los colibríes son las únicas aves capaces de volar hacia atrás. Baten las alas decenas de veces por segundo.", "Las tortugas marinas regresan a desovar a la misma playa en la que nacieron, aunque hayan pasado muchos años.", "Los delfines duermen con la mitad del cerebro cada vez, para poder seguir nadando y subir a respirar.", "Las jirafas tienen el mismo número de vértebras en el cuello que las personas: siete. La diferencia es que las suyas son mucho más largas.", "Los pingüinos emperador soportan el invierno antártico agrupándose en grandes corros y turnándose para ocupar el centro, donde hace menos frío.", "Las mariposas monarca recorren miles de kilómetros desde Canadá y Estados Unidos hasta los bosques de México para pasar el invierno.", "Los camellos no guardan agua en la joroba: almacenan grasa, que les sirve de reserva de energía.", "Las cigüeñas suelen regresar al mismo nido año tras año y lo van ampliando hasta que puede pesar cientos de kilos.", "Los caballos de mar son peces. En su especie es el macho quien lleva los huevos en una bolsa hasta que nacen las crías.", "Las hormigas pueden cargar varias veces su propio peso. Sus colonias se organizan con tareas muy repartidas.", "Los búhos no pueden mover los ojos, pero giran la cabeza hasta unos doscientos setenta grados.", "Los koalas pasan la mayor parte del día durmiendo. Su dieta de hojas de eucalipto les aporta muy poca energía.", "Las luciérnagas producen luz mediante una reacción química que casi no genera calor.", "Los elefantes se comunican con sonidos tan graves que las personas no podemos oírlos y que viajan varios kilómetros.", "Las golondrinas viajan cada año entre Europa y África. Algunas recorren más de diez mil kilómetros en su migración.", "El perezoso se mueve tan despacio que en su pelaje crecen pequeñas algas que le dan un tono verdoso.", "Los gatos pasan una gran parte del día durmiendo, a menudo entre doce y dieciséis horas.", "Las ardillas entierran semillas para el invierno y no recuperan todas. Muchas de las olvidadas acaban convirtiéndose en árboles.", "Los cuervos son aves muy hábiles: pueden usar ramitas como herramientas y reconocer caras humanas.", "El pez payaso vive entre los tentáculos de las anémonas, protegido por una capa de mucosidad que evita sus picaduras.", "Los castores construyen presas con troncos y barro que pueden cambiar el curso de un arroyo y crear pequeños lagos.", "Las cebras tienen un patrón de rayas distinto cada una, como si fuera una huella dactilar.", "Los patos tienen plumas impermeables gracias a un aceite que producen y que reparten por el plumaje con el pico.", "Los perros pueden distinguir olores con una sensibilidad muchísimo mayor que la humana. Su nariz tiene millones de receptores olfativos.", "Las medusas no tienen cerebro ni corazón, y están formadas en su mayor parte por agua.", "Los loros pueden imitar sonidos y palabras. Algunas especies viven más de cincuenta años.", "Los pandas gigantes dedican buena parte del día a comer bambú, del que necesitan grandes cantidades cada jornada.", "Las estrellas de mar pueden regenerar brazos perdidos. Algunas especies incluso forman un individuo nuevo a partir de un brazo.", "El canto de los grillos se produce frotando una ala contra la otra. Su ritmo varía con la temperatura del aire.", "Los albatros pueden planear durante horas sobre el océano casi sin batir las alas, aprovechando el viento.", "Las vacas tienen un estómago dividido en cuatro cavidades que les permite digerir la hierba.", "Los erizos se enrollan formando una bola de púas cuando algo les sorprende.", "Las orcas viven en grupos familiares estables y cada grupo tiene sus propios sonidos característicos.", "Los gorriones viven cerca de las personas en casi todo el mundo y se han adaptado a ciudades de climas muy distintos.", "Las truchas suelen remontar los ríos para poner sus huevos en zonas de grava con agua limpia y fría.", "El piano se llamaba originalmente pianoforte porque, a diferencia del clavecín, permitía tocar suave o fuerte según la presión de los dedos.", "La guitarra española moderna tomó su forma actual en el siglo XIX gracias, en buena parte, al constructor almeriense Antonio de Torres.", "Una orquesta sinfónica afina normalmente a partir del la que da el oboe, porque su sonido es claro y estable.", "El violín tiene cuatro cuerdas y se toca con un arco cuyas cerdas tradicionalmente son de crin de caballo.", "Las notas musicales do, re, mi proceden de las sílabas iniciales de un himno medieval en latín.", "La Sagrada Familia de Barcelona se empezó a construir en 1882 y su obra continúa más de un siglo después.", "La Alhambra de Granada se construyó principalmente entre los siglos XIII y XIV. Sus paredes están decoradas con miles de inscripciones caligráficas.", "La torre Eiffel se construyó para la Exposición Universal de París de 1889. En verano mide unos centímetros más por la dilatación del hierro.", "La Gran Muralla China no es una sola muralla continua, sino un conjunto de muros construidos en épocas diferentes.", "Las pirámides de Guiza se construyeron hace unos cuatro mil quinientos años. La Gran Pirámide fue la construcción más alta del mundo durante casi cuatro milenios.", "Machu Picchu fue construido por los incas en lo alto de los Andes. Sus piedras encajan tan bien que en muchos muros no cabe una hoja de papel entre ellas.", "Venecia está construida sobre más de cien pequeñas islas unidas por puentes. Sus edificios se apoyan sobre pilotes de madera clavados en el fondo de la laguna.", "El Coliseo de Roma podía acoger a decenas de miles de espectadores y contaba con un sistema de toldos para dar sombra al público.", "Las vidrieras de las catedrales góticas se hacían uniendo pequeños trozos de vidrio de colores con tiras de plomo.", "El ajedrez llegó a Europa a través de la península ibérica. En sus orígenes la reina era una pieza que solo se movía una casilla.", "El juego del dominó tiene veintiocho fichas en su versión más común, con todas las combinaciones de cero a seis puntos.", "Los Juegos Olímpicos modernos se celebraron por primera vez en Atenas en 1896.", "El maratón mide 42,195 kilómetros. Esa distancia exacta se fijó a partir de los Juegos de Londres de 1908.", "El origami es el arte japonés de doblar papel. Muchas figuras se hacen a partir de un único cuadrado sin cortes ni pegamento.", "El flamenco fue declarado Patrimonio Cultural Inmaterial de la Humanidad por la UNESCO en 2010.", "Don Quijote de la Mancha se publicó en dos partes, en 1605 y 1615, y es una de las obras más traducidas del mundo.", "El castellano es la segunda lengua con más hablantes nativos del mundo, después del chino mandarín.", "La letra ñ es característica del español. Nació como una abreviatura medieval de la doble n, escrita con una pequeña raya encima.", "Muchas palabras del español proceden del árabe, como aceite, almohada, azúcar o ajedrez.", "La palabra chocolate procede del náhuatl, la lengua de los aztecas, igual que tomate y aguacate.", "Las Meninas, de Velázquez, se pintó en 1656. El propio pintor aparece en el cuadro, de pie frente a un gran lienzo.", "Las cuevas de Altamira, en Cantabria, conservan pinturas de bisontes realizadas hace más de catorce mil años.", "El mosaico es una técnica que forma imágenes con pequeñas piezas de piedra, vidrio o cerámica llamadas teselas.", "Los molinos de viento de Campo de Criptana se hicieron famosos por la novela de Cervantes, en la que don Quijote los confunde con gigantes.", "El Camino de Santiago se recorre desde la Edad Media. Su símbolo más conocido es la concha de vieira.", "El tango nació a finales del siglo XIX en la zona del Río de la Plata, entre Buenos Aires y Montevideo.", "El bandoneón, instrumento típico del tango, se inventó en Alemania para acompañar música religiosa.", "La paella tiene su origen en los campos de arroz de Valencia. El nombre procede del recipiente plano en que se cocina.", "En japonés, la escritura combina tres sistemas: dos silabarios y los kanji, caracteres de origen chino.", "El primer largometraje de animación con sonido y color de Disney se estrenó en 1937.", "Los crucigramas se popularizaron en los periódicos a partir de 1913, cuando uno de ellos apareció en un diario de Nueva York.", "El sudoku se basa en una cuadrícula de nueve por nueve en la que cada número del uno al nueve aparece una vez por fila, columna y cuadro.", "Las castañuelas son un instrumento de percusión formado por dos piezas cóncavas que se golpean entre sí con los dedos.", "La biblioteca de Alejandría pretendía reunir copias de todos los libros conocidos del mundo antiguo.", "La mayoría de las lenguas del mundo tienen pocos hablantes: miles de idiomas son hablados por menos de diez mil personas cada uno.", "Un cuerpo humano adulto tiene unos doscientos seis huesos. Al nacer tenemos más, porque algunos se van fusionando con el crecimiento.", "El hueso más pequeño del cuerpo humano es el estribo, en el oído medio. Mide apenas unos milímetros.", "La superficie de la lengua está cubierta de papilas. En ellas se encuentran miles de receptores del gusto que se renuevan cada pocas semanas.", "Los seres humanos parpadeamos miles de veces al día. Cada parpadeo extiende una fina capa de lágrima sobre el ojo.", "Las huellas dactilares se forman antes de nacer y son distintas incluso entre gemelos idénticos.", "El olfato está muy unido a la memoria: un olor puede recordarnos de golpe un lugar o una época de la vida.", "El sonido viaja por el aire a unos trescientos cuarenta metros por segundo. En el agua va más de cuatro veces más rápido.", "Un arcoíris doble tiene los colores del segundo arco en orden inverso al del primero.", "El oro es tan maleable que con un solo gramo se puede obtener una lámina de casi un metro cuadrado.", "El diamante y el grafito de los lápices están hechos del mismo elemento, el carbono. Solo cambia cómo se ordenan sus átomos.", "El aluminio fue durante un tiempo más valioso que el oro, porque era muy difícil de separar de sus minerales.", "Los imanes tienen siempre dos polos. Si se parte un imán por la mitad, cada trozo vuelve a tener un polo norte y un polo sur.", "La electricidad estática hace que el pelo se levante al quitarse un jersey de lana en un ambiente seco.", "El agua hierve a menos temperatura en lo alto de una montaña, porque allí la presión del aire es menor.", "Las burbujas de jabón son redondas porque la esfera es la forma que encierra un volumen con la menor superficie posible.", "Una cucharada de agua contiene más moléculas que vasos de agua hay en todos los océanos de la Tierra.", "El cero como número tal como lo usamos se desarrolló en la India y llegó a Europa a través de los matemáticos árabes.", "El número pi relaciona la longitud de una circunferencia con su diámetro. Sus decimales siguen sin repetirse indefinidamente.", "Los panales de las abejas tienen celdas hexagonales, una forma que permite aprovechar el espacio con muy poca cera.", "Un año no dura exactamente trescientos sesenta y cinco días, sino unas seis horas más. Por eso existen los años bisiestos.", "La velocidad de la luz es de unos trescientos mil kilómetros por segundo. En un segundo podría dar más de siete vueltas a la Tierra.", "El termómetro de mercurio se popularizó en el siglo XVIII gracias a Daniel Fahrenheit, que también creó la escala que lleva su nombre.", "La escala Celsius sitúa el cero en el punto de congelación del agua y el cien en su punto de ebullición al nivel del mar.", "El hielo seco es dióxido de carbono congelado. A temperatura ambiente pasa directamente de sólido a gas sin volverse líquido.", "Los colores primarios de la luz son el rojo, el verde y el azul. Las pantallas combinan esos tres para formar todos los demás.", "Un prisma de vidrio descompone la luz blanca en los colores del arcoíris, como demostró Isaac Newton.", "El eco se produce cuando el sonido rebota en una superficie lejana y vuelve a nuestros oídos con un pequeño retraso.", "La sal común es un compuesto de sodio y cloro. Sus cristales tienen forma de pequeños cubos.", "La goma natural se obtiene de la savia del árbol del caucho, que se recoge haciendo pequeños cortes en la corteza.", "Las ondas de radio viajan a la velocidad de la luz. Por eso una emisora se puede escuchar casi al instante a cientos de kilómetros.", "El helio es más ligero que el aire, por eso los globos que lo contienen suben. Fue descubierto primero en la luz del Sol.", "El cristal de cuarzo vibra a una frecuencia muy estable cuando recibe electricidad, y por eso se usa en los relojes.", "Los primeros números romanos no tenían cero. Se escribían combinando letras como I, V, X, L, C, D y M.", "La hora se divide en sesenta minutos por herencia de los babilonios, que contaban en base sesenta.", "El hielo de los glaciares se ve azulado porque absorbe la luz roja y deja pasar la azul.", "Un litro de agua pesa aproximadamente un kilogramo. Esa relación se estableció al definir el sistema métrico.", "El acero es una aleación de hierro con una pequeña cantidad de carbono, que lo hace mucho más resistente.", "Los cristales de nieve se forman alrededor de diminutas partículas de polvo suspendidas en las nubes.", "Las nubes, aunque parezcan ligeras, pueden contener cientos de toneladas de agua repartidas en gotitas minúsculas.", "El vapor de agua invisible está siempre en el aire. Cuando se enfría en un vaso frío, aparece como gotitas en el cristal."];
+function pickFacts(n){let u=Array.isArray(db.fu)?db.fu:[];let pool=FACTS.map((_,i)=>i).filter(i=>!u.includes(i));if(pool.length<n){u=[];pool=FACTS.map((_,i)=>i)}
+  const out=[];for(let k=0;k<n;k++)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);db.fu=u.concat(out);store(db);return out}
+/* reposo: lectura en silencio de textos neutros que cambian solos */
+function neutral(stage){
+  const fase=st.phase,dur=((fase==='basal'?st.dur?.b:st.dur?.r)||120)*1000,per=20000,ids=pickFacts(Math.max(1,Math.ceil(dur/per)));
+  stage.innerHTML='<div class="reader"><p class="hint">Lea en silencio, sin mover los labios. El texto cambia solo: no toque la pantalla y deje el brazo de la pulsera apoyado y quieto.</p><p class="rtext" id="rt"></p></div>';
+  const rt=$('#rt');let i=0,to=0,alive=true;
+  const show=()=>{if(!alive||i>=ids.length)return;rt.style.opacity=0;setTimeout(()=>{if(!alive)return;rt.textContent=FACTS[ids[i]];rt.style.opacity=1;ev(fase,'texto',{d:'id='+ids[i]});i++;to=setTimeout(show,per)},400)};
+  show();
+  return()=>{alive=false;clearTimeout(to)}}
+/* tarea por bloques: cada bloque ocupa un tercio del tiempo y empieza con un aviso de 2 s */
+const LVC=['#e0a800','#f07a1a','#d62828'];
+function blocks(stage,list){
+  const B=((st.dur?.t)||300)*1000/list.length;let i=0,stop=()=>{},to=0,t2=0,alive=true;
+  const go=()=>{if(!alive)return;stop();stop=()=>{};const b=list[i],c=b.lv!=null?LVC[b.lv]:'var(--tea)',bn=i+1;ev('tarea','bloque',{d:(i+1)+'|'+b.n});
+    stage.innerHTML=`<div class="binter" style="--lc:${c}"><p class="bnum">Bloque ${i+1} de ${list.length}</p><p class="big">${b.t}</p>${b.sub?`<p class="bsub">${b.sub}</p>`:''}</div>`;
+    if(b.lv!=null){tone(520+b.lv*140,.25,.12);setTimeout(()=>tone(700+b.lv*160,.35,.12),220)}
+    t2=setTimeout(()=>{if(!alive)return;stage.innerHTML='';stop=b.m(stage)||(()=>{});stage.insertAdjacentHTML('afterbegin',`<div class="bpill" style="--lc:${c}">Bloque ${bn}/${list.length} · ${b.t}${b.lv!=null?' · nivel '+['bajo','medio','alto'][b.lv]:''}</div>`)},3200);
+    i++;if(i<list.length)to=setTimeout(go,B)};
+  go();
+  return()=>{alive=false;clearTimeout(to);clearTimeout(t2);stop()}}
+function paced12(stage){
+  const fase=st.phase,rpm=[6,9,12,15][Math.floor(Math.random()*4)],half=30000/rpm;st.rpmG=rpm;ev(fase,'frecuencia',{d:'rpm='+rpm});
+  stage.innerHTML='<div class="neutral"><p class="big" id="nt">Prepárese</p><p class="hint">Respire siguiendo el punto: cuando crece, inhale; cuando se encoge, exhale. Sin forzar.</p><div class="pdot" id="pd"></div></div>';
+  const pd=$('#pd'),nt=$('#nt'),t0=performance.now()+1500;let k=0,to=0,alive=true;pd.style.transitionDuration=half+'ms';
+  const step=()=>{if(!alive)return;const up=k%2===0;pd.style.transform=up?'scale(1)':'scale(.3)';nt.textContent=up?'Inhale':'Exhale';soft(up);
+    ev(fase,up?'inhala_inicio':'exhala_inicio',{d:'ciclo='+(Math.floor(k/2)+1)+'|rpm='+rpm});k++;to=setTimeout(step,t0+k*half-performance.now())};
+  to=setTimeout(step,1500);
+  return()=>{alive=false;clearTimeout(to)}}
+
+
+/* tareas con límite de tiempo (aritmética y Stroop) */
+function runner(stage,o){
+  stage.innerHTML=`<div class="task">${o.easy?'<p class="hint">A su ritmo, sin límite de tiempo.</p>':'<div class="perf"><div class="pl"><span>Su acierto</span><b class="mono" id="acc">–</b></div><div class="meter"><i id="accbar"></i><s style="left:80%"></s></div><p class="hint" style="text-align:left">Objetivo mínimo: 80 %</p></div><div class="tbar"><i id="tbar"></i></div>'}${o.html}</div>`;
+  const b0=st.score||{n:0,nok:0};let lim=o.lim,lvl=o.lvl0||1,okR=0,badR=0,n=0,nok=0,cur=null,t0=0,to=0,raf=0,busy=true,alive=true;
+  const tb=stage.querySelector('#tbar');
+  function next(){if(!alive)return;busy=false;const fb=stage.querySelector('.fb');fb.textContent='';fb.className='fb';
+    cur=o.gen(lvl);o.show(cur);t0=performance.now();ev('tarea','estimulo',{d:cur.log+(o.easy?'':'|nivel='+lvl),lim:o.easy?'':Math.round(lim)});
+    if(!o.easy){to=setTimeout(()=>answer(null),lim);const f=()=>{const p=1-(performance.now()-t0)/lim;tb.style.width=Math.max(0,p*100)+'%';tb.classList.toggle('low',p<.3);if(p>0&&!busy&&alive)raf=requestAnimationFrame(f)};f()}}
+  function answer(v){if(busy||!alive)return;busy=true;clearTimeout(to);cancelAnimationFrame(raf);
+    const rt=Math.round(performance.now()-t0),c=v!==null&&v===cur.a;n++;if(c)nok++;st.score={n:b0.n+n,nok:b0.nok+nok};
+    ev('tarea','respuesta',{d:v===null?'tiempo_agotado':'resp='+o.lab(v),c:c?1:0,rt,lim:o.easy?'':Math.round(lim)});
+    if(o.easy){setTimeout(next,250);return}
+    const fb=stage.querySelector('.fb');fb.textContent=c?'Correcto':v===null?'Tiempo agotado':'Incorrecto';fb.className='fb '+(c?'ok':'bad');if(!c)beep();
+    if(c){okR++;badR=0;if(okR>=3){okR=0;lim=Math.max(o.min,lim*.9);lvl=Math.min(5,lvl+1)}}else{badR++;okR=0;if(badR>=3){badR=0;lim=Math.min(o.max,lim*1.1);lvl=Math.max(1,lvl-1)}}
+    const a=Math.round(100*nok/n);stage.querySelector('#acc').textContent=a+' %';stage.querySelector('#accbar').style.width=a+'%';setTimeout(next,700)}
+  stage.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)answer(+b.dataset.v)});
+  const kd=e=>{const v=o.key(e.key);if(v!=null)answer(v)};document.addEventListener('keydown',kd);
+  next();
+  return()=>{alive=false;clearTimeout(to);cancelAnimationFrame(raf);document.removeEventListener('keydown',kd)}}
+
+const SYM={'+':'+','-':'−','*':'×','/':'÷'};
+function genArith(l){const cnt=l<=1?2:l<=3?3:4,max=l>=4?15:9,ops=l<=1?'+-':'+-*/';
+  for(let g=0;g<5000;g++){const e=[],s=[];let okp=true;
+    for(let i=0;i<cnt;i++){const x=1+Math.floor(Math.random()*max);
+      if(i){let op=ops[Math.floor(Math.random()*ops.length)];
+        if(op==='/'){const prev=e[e.length-1],before=e[e.length-2];if(before==='*'||before==='/'||prev%x!==0)op='+'}
+        e.push(op);s.push(SYM[op])}
+      e.push(x);s.push(x)}
+    const v=Function('return '+e.join(''))();
+    if(okp&&Number.isInteger(v)&&v>=0&&v<=9)return{txt:s.join(' '),a:v,log:s.join(' ').replace(/ /g,'')+'='+v}}
+  return{txt:'4 + 3',a:7,log:'4+3=7'}}
+function genEasy(){if(Math.random()<.5){const a=1+Math.floor(Math.random()*9),b=Math.floor(Math.random()*(a+1));return{txt:a+' − '+b,a:a-b,log:a+'-'+b+'='+(a-b)}}const a=Math.floor(Math.random()*6),b=Math.floor(Math.random()*(10-a));return{txt:a+' + '+b,a:a+b,log:a+'+'+b+'='+(a+b)}}
+function arith(stage,easy,hard){return runner(stage,{easy,lim:hard?4500:6000,lvl0:hard?3:1,min:1500,max:9000,
+  html:`<div class="prob" id="prob"></div><div class="fb"></div><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-v="${n}">${n}</button>`).join('')}</div><p class="hint">El resultado siempre es una cifra del 0 al 9.</p>`,
+  gen:easy?genEasy:genArith,show:c=>{$('#prob').textContent=c.txt+' = ?'},key:k=>/^[0-9]$/.test(k)?+k:null,lab:v=>v})}
+
+const COL=[['rojo','#d62828'],['verde','#2a9d3f'],['azul','#2b59c3'],['amarillo','#d4a300']];
+/* tareas de estrés, de menos a más estresante; cada sesión usa 2 de las 3 primeras al azar, en ese orden, y termina siempre con la resta en serie */
+const STRESS=[{k:'stroop',t:'Colores',m:x=>stroop(x)},{k:'aritmetica',t:'Cálculo',m:x=>arith(x,false)},{k:'aritmetica_dificil',t:'Cálculo difícil',m:x=>arith(x,false,true)},{k:'resta_serie_tsst',t:'Resta en serie',m:x=>serial(x)}];
+function stressCombo(){const idx=[0,1,2];const drop=Math.floor(Math.random()*3);return idx.filter(i=>i!==drop).concat(3).map(i=>STRESS[i])}
+/* control: 3 de 4 tareas fáciles, sin tiempo límite, sin ruido y sin avisos de error */
+const CTRL=[{k:'stroop_sin_tiempo',t:'Colores',m:x=>stroop(x,true)},{k:'sumas_restas_sencillas',t:'Sumas y restas',m:x=>arith(x,true)},{k:'detectar_color',t:'Cuadros de color',m:x=>detect(x)},{k:'clasificar_palabras',t:'Palabras',m:x=>classify(x)}];
+function ctrlCombo(){const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,3).map(i=>CTRL[i])}
+const VCOL=[['azules','#2b59c3'],['rojos','#d62828'],['verdes','#2a9d3f'],['amarillos','#e0b000'],['morados','#8e44ad']];
+const VSING=['azul','rojo','verde','amarillo','morado'];
+function detect(stage){
+  const tg=Math.floor(Math.random()*VCOL.length),C=VCOL[tg][1];
+  stage.innerHTML=`<div class="task"><p class="hint">Toque el botón cada vez que aparezca un cuadro <b style="color:${C}">${VSING[tg]}</b>. A su ritmo: no hay tiempo límite ni errores.</p><div class="van" id="dq" style="width:120px;height:120px;margin:36px auto"></div><button class="go" id="dbtn" style="max-width:360px;margin:0 auto">¡Es ${VSING[tg]}!</button></div>`;
+  ev('tarea','color_objetivo',{d:VSING[tg]});
+  const q=$('#dq');let to=0,t2=0,alive=true,cur=-1,shownAt=0;
+  const tick=()=>{if(!alive)return;cur=Math.random()<.3?tg:[0,1,2,3,4].filter(x=>x!==tg)[Math.floor(Math.random()*4)];shownAt=performance.now();q.style.background=VCOL[cur][1];q.style.opacity=1;
+    ev('tarea','estimulo',{d:'cuadro='+VSING[cur]+(cur===tg?'|objetivo':'')});t2=setTimeout(()=>{if(alive){q.style.opacity=0;cur=-1}},1500);to=setTimeout(tick,2500+Math.random()*700)};
+  $('#dbtn').addEventListener('click',()=>{if(!alive)return;const hit=cur===tg;ev('tarea','respuesta',{d:'toque'+(cur>=0?'|cuadro='+VSING[cur]:'|sin_cuadro'),c:hit?1:0,rt:cur>=0?Math.round(performance.now()-shownAt):''})});
+  to=setTimeout(tick,1000);
+  return()=>{alive=false;clearTimeout(to);clearTimeout(t2)}}
+const WORDS=[['perro','gato','caballo','oveja','conejo','pato','gallina','vaca','ardilla','tortuga','delfín','ballena','abeja','mariposa','búho','zorro','ciervo','jirafa','cebra','pingüino','loro','rana','oso','lobo','camello','elefante','koala','foca','cisne','burro'],
+  ['rosa','pino','roble','helecho','cactus','girasol','trigo','maíz','olivo','lavanda','bambú','musgo','tulipán','margarita','palmera','menta','romero','hiedra','sauce','almendro','orquídea','trébol','lirio','encina','naranjo','manzano','laurel','junco','cerezo','tomillo'],
+  ['mesa','silla','lámpara','cuchara','reloj','libro','llave','taza','botella','peine','paraguas','lápiz','tijeras','espejo','almohada','ventana','cuaderno','plato','vaso','mochila','escoba','martillo','sartén','toalla','bolígrafo','cesta','botón','cortina','maleta','sobre']];
+const WCAT=['Animal','Planta','Objeto'];
+function classify(stage){return runner(stage,{easy:true,lim:0,min:0,max:0,
+  html:`<p class="hint">¿Qué es? Toque la categoría que corresponda.</p><div class="word" id="wd" style="color:var(--ink)"></div><div class="fb"></div><div class="cols" style="grid-template-columns:repeat(3,minmax(0,1fr))">${WCAT.map((c,i)=>`<button data-v="${i}">${i+1} · ${c}</button>`).join('')}</div>`,
+  gen:()=>{const a=Math.floor(Math.random()*3),w=WORDS[a][Math.floor(Math.random()*WORDS[a].length)];return{w,a,log:'palabra='+w+'|categoria='+WCAT[a].toLowerCase()}},
+  show:c=>{$('#wd').textContent=c.w},key:k=>/^[1-3]$/.test(k)?+k-1:null,lab:v=>WCAT[v].toLowerCase()})}
+/* resta en serie al estilo del TSST: si se equivoca o se le acaba el tiempo, vuelve a empezar desde el número inicial */
+function serial(stage){
+  const S0=[1022,2043,1687,1999,1543][Math.floor(Math.random()*5)],STEP=Math.random()<.5?13:17,LIM=7000,b0=st.score||{n:0,nok:0};
+  stage.innerHTML=`<div class="task"><p class="hint">Reste <b>${STEP}</b> sucesivamente desde <b>${S0}</b>, lo más rápido posible. Si se equivoca o se acaba el tiempo, vuelve a empezar desde ${S0}.</p>
+    <div class="tbar"><i id="tbar"></i></div><p class="hint" style="margin-top:14px">Número actual</p><div class="prob" id="cur" style="margin-top:0"></div>
+    <div class="prob" id="inp" style="min-height:1.2em;color:var(--tea);margin:0"></div><div class="fb"></div><p class="hint">Racha: <b class="mono" id="streak">0</b> · Mejor racha: <b class="mono" id="best">0</b></p>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" style="grid-column:span 2">⌫ Borrar</button><button data-k="ok" style="grid-column:span 3;background:var(--tea);color:#fff">Aceptar</button></div></div>`;
+  const tb=$('#tbar'),fb=stage.querySelector('.fb');let cur=S0,inp='',t0=0,to=0,raf=0,alive=true,busy=false,n=0,nok=0,streak=0,best=0;
+  const ss=window.speechSynthesis;
+  const draw=()=>{$('#cur').textContent=cur;$('#inp').textContent=inp||'·';$('#streak').textContent=streak;$('#best').textContent=best};
+  function next(){if(!alive)return;busy=false;inp='';draw();t0=performance.now();clearTimeout(to);to=setTimeout(()=>answer(null),LIM);
+    ev('tarea','estimulo',{d:`serie|actual=${cur}|resta=${STEP}`,lim:LIM});const f=()=>{const p=1-(performance.now()-t0)/LIM;tb.style.width=Math.max(0,p*100)+'%';tb.classList.toggle('low',p<.3);if(p>0&&!busy&&alive)raf=requestAnimationFrame(f)};f()}
+  function answer(v){if(busy||!alive)return;busy=true;clearTimeout(to);cancelAnimationFrame(raf);const rt=Math.round(performance.now()-t0),c=v!==null&&v===cur-STEP;n++;if(c)nok++;st.score={n:b0.n+n,nok:b0.nok+nok};
+    ev('tarea','respuesta',{d:v===null?'tiempo_agotado':'resp='+v,c:c?1:0,rt,lim:LIM});
+    if(c){cur-=STEP;streak++;best=Math.max(best,streak);fb.textContent='Correcto';fb.className='fb ok';setTimeout(next,350)}
+    else{beep();streak=0;cur=S0;fb.textContent=(v===null?'Tiempo agotado. ':'Error. ')+'Empiece de nuevo desde '+S0+'.';fb.className='fb bad';
+      try{if(ss&&!ss.speaking){const u=new SpeechSynthesisUtterance('Error. Empiece de nuevo desde '+S0+'.');const gv=goodVoice()||anyEs();if(gv)u.voice=gv;u.lang=gv?.lang||'es-ES';u.rate=1.1;ss.speak(u)}}catch(e){}
+      ev('tarea','reinicio_serie',{d:'desde='+S0});setTimeout(next,1600)}}
+  const key=k=>{if(busy||!alive)return;if(k==='ok'){if(inp)answer(+inp)}else if(k==='del'){inp=inp.slice(0,-1);draw()}else if(inp.length<5){inp+=k;draw()}};
+  stage.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&alive)key(b.dataset.k)});
+  const kd=e=>{if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')};document.addEventListener('keydown',kd);
+  next();
+  return()=>{alive=false;clearTimeout(to);cancelAnimationFrame(raf);document.removeEventListener('keydown',kd)}}
+function stroop(stage,easy){return runner(stage,{easy:!!easy,lim:2500,min:700,max:3500,
+  html:`<p class="hint">Pulse el color de la tinta, no lo que dice la palabra.</p><div class="word" id="word"></div><div class="fb"></div><div class="cols">${COL.map((c,i)=>`<button data-v="${i}">${i+1} · ${c[0]}</button>`).join('')}</div>`,
+  gen:()=>{const ink=Math.floor(Math.random()*4);let w=ink;if(Math.random()<.75)while(w===ink)w=Math.floor(Math.random()*4);return{w,a:ink,log:`palabra=${COL[w][0]}|tinta=${COL[ink][0]}|${w===ink?'congruente':'incongruente'}`}},
+  show:c=>{const el=$('#word');el.textContent=COL[c.w][0].toUpperCase();el.style.color=COL[c.a][1]},
+  key:k=>/^[1-4]$/.test(k)?+k-1:null,lab:v=>COL[v][0]})}
+
+/* relajación: paisajes, música generada y respiración guiada a 6 rpm */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const birds=(c,w,list)=>`<g stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round">${list.map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0q12 -10 24 0q12 -10 24 0"/>`).join('')}</g>`;
+const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".85"><ellipse cx="0" cy="0" rx="90" ry="34"/><ellipse cx="60" cy="-18" rx="60" ry="38"/><ellipse cx="-50" cy="-10" rx="50" ry="28"/></g>`;
+const duck=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="bob"><ellipse cx="0" cy="0" rx="46" ry="18" fill="#f3e7cc"/><path d="M-46 -4l-16 -12l6 16z" fill="#e2d2ad"/><circle cx="34" cy="-22" r="14" fill="#2f6b4a"/><path d="M46 -24l18 5l-18 5z" fill="#f0a030"/><circle cx="38" cy="-26" r="2.5" fill="#111"/><ellipse cx="0" cy="18" rx="40" ry="4" fill="#fff" opacity=".35"/></g></g>`;
+const bfly=(x,y,c,d)=>`<g transform="translate(${x} ${y})"><g class="flut" style="animation-delay:${d}s"><g class="flap" style="animation-delay:${d/3}s"><ellipse cx="-15" cy="-8" rx="15" ry="19" fill="${c}"/><ellipse cx="15" cy="-8" rx="15" ry="19" fill="${c}"/><ellipse cx="-10" cy="13" rx="9" ry="11" fill="${c}" opacity=".85"/><ellipse cx="10" cy="13" rx="9" ry="11" fill="${c}" opacity=".85"/></g><rect x="-2.5" y="-20" width="5" height="38" rx="2.5" fill="#3a2a1a"/></g></g>`;
+const flowers=()=>{let s='';seed=11;for(let i=0;i<70;i++){const x=rnd()*1600,y=780+rnd()*210,c=['#f6d743','#f28ab2','#ffffff','#b28df0','#f59f50'][i%5];s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(5+rnd()*6).toFixed(1)}" fill="${c}"/>`}return s};
+const stars=()=>{let s='';seed=5;for(let i=0;i<120;i++)s+=`<circle class="tw" style="animation-delay:${(rnd()*3).toFixed(2)}s" cx="${(rnd()*1600).toFixed(0)}" cy="${(rnd()*560).toFixed(0)}" r="${(1+rnd()*2.2).toFixed(1)}" fill="#fff"/>`;return s};
+const gr=(id,a,b,c)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c?`<stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>`:`<stop offset="1" stop-color="${b}"/>`}</linearGradient></defs>`;
+const SC=[
+ {n:'Amanecer en las montañas',s:()=>gr('s1','#7fa7d6','#f7c58f','#f39a6b')+`<rect width="1600" height="1000" fill="url(#s1)"/><circle cx="1100" cy="560" r="110" fill="#ffe7a8"/><g class="cloud">${cloud(300,220,1)+cloud(1000,160,.8)}</g>
+  <path d="M0 640L220 470L420 600L640 420L900 620L1120 480L1360 610L1600 500V1000H0Z" fill="#8a7fa8"/><path d="M0 760L260 620L520 740L780 600L1040 760L1300 640L1600 740V1000H0Z" fill="#5f5a86"/><path d="M0 880L300 780L640 870L980 770L1300 880L1600 800V1000H0Z" fill="#3c3d62"/>
+  <g class="fly">${birds('#3b3350',4,[[0,300,1],[70,330,.8],[-60,340,.7],[130,280,.6],[40,370,.6]])}</g>`},
+ {n:'Lago en calma',s:()=>gr('s2','#8ec4ea','#e8f4f7')+gr('w2','#7fb6d3','#3d7ca0')+`<rect width="1600" height="1000" fill="url(#s2)"/><g class="cloud">${cloud(200,180,1.1)+cloud(900,240,.8)+cloud(1400,150,.9)}</g>
+  <path d="M0 600Q300 470 620 560T1200 520T1600 560V640H0Z" fill="#86b47e"/><path d="M0 640Q400 560 800 620T1600 600V660H0Z" fill="#5e9460"/><rect y="640" width="1600" height="360" fill="url(#w2)"/>
+  <g class="shim" stroke="#fff" stroke-width="3" opacity=".5"><path d="M200 720h160M700 760h220M1150 710h140M380 850h200M1000 880h260"/></g>${duck(560,800,1)+duck(700,830,.8)+duck(1180,760,.7)}`},
+ {n:'Playa tranquila',s:()=>gr('s3','#86d0e8','#eaf8fb')+gr('w3','#3fa3c4','#1f6f94')+`<rect width="1600" height="1000" fill="url(#s3)"/><circle cx="300" cy="200" r="80" fill="#fff6c9"/><g class="cloud">${cloud(800,200,.9)+cloud(1300,140,.7)}</g>
+  <rect y="560" width="1600" height="300" fill="url(#w3)"/><g class="wave" fill="none" stroke="#e8fbff" stroke-width="5" opacity=".8"><path d="M-100 640q60 -18 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0"/><path d="M-60 740q60 -18 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0"/></g>
+  <path d="M0 830Q500 790 900 830T1600 820V1000H0Z" fill="#f0d9a8"/><path d="M0 830Q500 800 900 840T1600 830" fill="none" stroke="#fff" stroke-width="8" opacity=".7"/>
+  <g class="fly" style="animation-duration:90s">${birds('#ffffff',5,[[0,330,1.1],[90,300,.8],[160,350,.7]])}</g>`},
+ {n:'Pradera con mariposas',s:()=>gr('s4','#a6d8f2','#f3fae9')+`<rect width="1600" height="1000" fill="url(#s4)"/><g class="cloud">${cloud(400,170,1)+cloud(1200,230,.8)}</g>
+  <path d="M0 640Q400 520 800 620T1600 580V1000H0Z" fill="#a4d483"/><path d="M0 740Q500 640 1000 720T1600 700V1000H0Z" fill="#7cbb5c"/><path d="M0 840Q600 770 1100 830T1600 820V1000H0Z" fill="#5fa346"/>${flowers()}
+  ${bfly(420,560,'#f59f50',0)+bfly(900,500,'#7aa7f0',1.5)+bfly(1250,620,'#f28ab2',3)+bfly(650,690,'#f6d743',2)}`},
+ {n:'Noche estrellada',s:()=>gr('s5','#0b1430','#2c4170')+`<rect width="1600" height="1000" fill="url(#s5)"/>${stars()}<circle cx="1220" cy="200" r="70" fill="#f4f1de"/><circle cx="1195" cy="185" r="12" fill="#e3dfc6"/><circle cx="1240" cy="225" r="8" fill="#e3dfc6"/>
+  <path d="M0 720Q400 600 800 690T1600 650V1000H0Z" fill="#1c2a4a"/><path d="M0 830Q500 740 1000 810T1600 790V1000H0Z" fill="#111b33"/>
+  <g fill="#f8f07a">${[[300,760],[520,820],[860,740],[1100,860],[1380,780],[700,900]].map(([x,y],i)=>`<circle class="tw" style="animation-delay:${i*.6}s" cx="${x}" cy="${y}" r="5"/>`).join('')}</g>`}
+];
+function music(o={}){
+  if(!audio)return{breath(){},stop(){}};
+  const A=audio,T=()=>A.currentTime;let alive=true;const tms=[];
+  const out=A.createGain();out.gain.setValueAtTime(0,T());out.gain.linearRampToValueAtTime(o.vol??.6,T()+4);out.connect(A.destination);
+  const lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;lp.connect(out);
+  const dl=A.createDelay(2);dl.delayTime.value=.42;const fb=A.createGain();fb.gain.value=.38;dl.connect(fb);fb.connect(dl);dl.connect(lp);
+  const pad=A.createGain();pad.gain.value=.5;pad.connect(lp);
+  const CH=[[130.81,196,246.94,293.66,329.63],[110,164.81,196,246.94,261.63],[87.31,130.81,164.81,220,261.63],[98,146.83,164.81,246.94,293.66]];
+  let ci=0,voice=null;
+  function chord(){if(!alive)return;const t=T(),g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+5);g.connect(pad);
+    const os=CH[ci++%CH.length].flatMap(f=>[['sine',0],['triangle',7]].map(([ty,dt])=>{const o=A.createOscillator();o.type=ty;o.frequency.value=f;o.detune.value=dt;o.connect(g);o.start(t);return o}));
+    if(voice){const v=voice;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+5);v.os.forEach(o=>o.stop(t+5.5))}
+    voice={g,os}}
+  const len=A.sampleRate*4,buf=A.createBuffer(1,len,A.sampleRate),d=buf.getChannelData(0);let b0=0;for(let i=0;i<len;i++){b0=.985*b0+.015*(Math.random()*2-1);d[i]=b0*6}
+  const src=A.createBufferSource();src.buffer=buf;src.loop=true;const nf=A.createBiquadFilter();nf.type='lowpass';nf.frequency.value=700;const ng=A.createGain();ng.gain.value=.04;src.connect(nf);nf.connect(ng);ng.connect(out);src.start();
+  function bell(){if(!alive)return;const t=T(),o=A.createOscillator(),g=A.createGain(),f=[523.25,587.33,659.25,783.99,880,1046.5][Math.floor(Math.random()*6)];
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.04);g.gain.exponentialRampToValueAtTime(.0005,t+3.5);o.connect(g);g.connect(lp);g.connect(dl);o.start(t);o.stop(t+3.6);
+    tms.push(setTimeout(bell,3000+Math.random()*4500))}
+  chord();const ct=o.chords===false?0:setInterval(chord,20000);if(o.bells!==false)tms.push(setTimeout(bell,2500));
+  return{breath(up,dd=5){if(!alive)return;const t=T();[[pad.gain,up?.9:.45],[ng.gain,up?.16:.03]].forEach(([p,v])=>{p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+dd)})},
+    stop(){alive=false;clearInterval(ct);tms.forEach(clearTimeout);const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+2.5);
+      setTimeout(()=>{try{voice&&voice.os.forEach(o=>o.stop());src.stop();out.disconnect()}catch(e){}},3000)}}}
+/* relajación guiada: una voz describe cada paisaje */
+const GUIDE=[
+ ['Póngase cómodo y deje que el cuerpo se apoye. Respire lento y profundo, sin prisa.','Imagine que está en lo alto de una montaña, justo al amanecer.','El sol asoma en el horizonte, sobre un mar de montañas, y le calienta suavemente la cara.','El aire es fresco y limpio. Cada vez que inhala, se llena de esa calma.','Cada vez que exhala, deja ir la tensión de los hombros y de la frente.'],
+ ['Ahora baje despacio hasta un lago entre montañas.','El agua está quieta como un espejo y refleja el bosque y las cumbres.','Siéntese en la orilla. No tiene nada que hacer ni ningún sitio al que ir.','Sus pensamientos son como pequeñas ondas en el agua: aparecen y se deshacen solas.','Respire lento: inhale despacio por la nariz... y suelte el aire muy despacio.'],
+ ['Imagine ahora una playa tranquila. El mar se extiende hasta el horizonte.','Las olas llegan suaves a la orilla y se retiran. Llegan, y se retiran.','Deje que su respiración siga ese mismo ritmo lento: entra el aire con la ola, sale con la ola.','Sienta la brisa del mar en la piel. Aquí no hay ninguna preocupación.','Todo lo demás puede esperar. Este momento es solo para usted.'],
+ ['Camine ahora por una pradera verde, junto a unos árboles grandes.','Unos ciervos pastan tranquilos a su lado, sin ninguna prisa.','Note cómo su cuerpo también se vuelve ligero y sereno: los brazos, las piernas, la cara.','Respire lento y profundo el olor de la hierba fresca.','Está a salvo y tranquilo, disfrutando de este lugar.'],
+ ['Cae la noche y el cielo se llena de estrellas.','La Vía Láctea cruza el cielo despacio, en silencio.','Su cuerpo está completamente relajado y su mente, en calma.','Quédese un momento aquí, respirando lento y profundo, sin pensar en nada más.','Cuando termine el ejercicio, guarde esta sensación de tranquilidad.']];
+/* escenas reales: vídeos y fotos; si un archivo no carga, queda la ilustración debajo */
+const SCN={R:[{n:'Amanecer en las montañas',v:'v/amanecer.mp4',f:0},{n:'Lago entre montañas',i:'i/lago.jpg',f:1},{n:'Playa tranquila',v:'v/playa.mp4',f:2},{n:'Pradera con ciervos',v:'v/ciervos.mp4',f:3},{n:'Noche estrellada',v:'v/noche.mp4',f:4}],
+           N:[{n:'Río en el bosque',v:'v/rio.mp4',f:1},{n:'Orilla del lago',v:'v/orilla.mp4',f:1},{n:'Montañas con niebla',i:'i/niebla.jpg',f:0},{n:'Colinas verdes',i:'i/colinas.jpg',f:3},{n:'Estrellas sobre la montaña',i:'i/noche_montana.jpg',f:4}]};
+let ttsP=null;const ttsH=()=>ttsP||(ttsP=(async()=>{try{return window.claude?await window.claude.use('tts'):null}catch(e){return null}})());
+/* voz: 1) voz de Claude si el navegador la ofrece; 2) una voz natural del dispositivo; 3) grabación incluida en la página; 4) cualquier voz en español */
+function goodVoice(){try{const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices().filter(v=>/^es/i.test(v.lang));
+  const sc=v=>(/natural|neural|online|premium|enhanced|mejorad|siri/i.test(v.name)?10:0)+(/google/i.test(v.name)?6:0)+(/m[oó]nica|paulina|jorge|marisol|elvira|alvaro|dalia|helena|laura|jimena|diego/i.test(v.name)?4:0)+(/es[-_]ES/i.test(v.lang)?1:0);
+  const b=vs.sort((a,c)=>sc(c)-sc(a))[0];return b&&sc(b)>=4?b:null}catch(e){return null}}
+function anyEs(){try{const vs=speechSynthesis.getVoices();return vs.find(x=>/^es[-_]ES/i.test(x.lang))||vs.find(x=>/^es/i.test(x.lang))||null}catch(e){return null}}
+function ssSay(text,v,o){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text);u.lang=v?.lang||'es-ES';if(v)u.voice=v;u.rate=o.rate??1;u.pitch=o.pitch??1;u.onend=u.onerror=()=>res();speechSynthesis.speak(u)}catch(e){res()}setTimeout(res,16000)})}
+const abuf={};
+async function loadClip(k){if(!audio)return null;if(abuf[k])return abuf[k];try{const r=await fetch('a/'+k+'.mp3');if(!r.ok)return null;abuf[k]=await audio.decodeAudioData(await r.arrayBuffer());return abuf[k]}catch(e){return null}}
+function playClip(k,dest,hold){return new Promise(async res=>{const b=await loadClip(k);if(!b){res(false);return}const s=audio.createBufferSource();s.buffer=b;s.connect(dest||audio.destination);hold&&hold(s);s.onended=()=>res(true);s.start();setTimeout(()=>res(true),(b.duration+1)*1000)})}
+function voice(o={}){let off=false,t=null,blocked=false,cur=null;ttsH().then(x=>t=x);
+  return{async say(text,clip){if(off||blocked)return;
+      if(t){try{await t.speak(text,{voice:o.tv||'airy',rate:o.trate||1,language:'es'});return}catch(e){const c=e&&e.code;if(c==='not_granted'){blocked=true;return}if(c==='stopped'||off)return}}
+      const gv=goodVoice();if(gv){await ssSay(text,gv,o);return}
+      if(clip&&audio&&await playClip(clip,o.dest,s=>cur=s))return;
+      if(window.speechSynthesis)await ssSay(text,anyEs(),o)},
+    stop(){off=true;try{t&&t.stop().catch(()=>{})}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}}}}
+function breath(stage,kind){
+  const nat=kind==='N',IN=3000,EX=4500,SS=SCN[nat?'N':'R'];
+  const per=Math.max(1,(st.dur?.t||300)/5)*1000;
+  stage.innerHTML=`<div class="breath full">${SS.map((s,i)=>`<div class="scene${i?'':' on'}"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[s.f].s()}</svg>${s.v?`<video class="media" src="${s.v}" muted playsinline loop preload="auto"></video>`:`<img class="media kb" src="${s.i}" alt="">`}</div>`).join('')}
+    <button class="xq" id="xq" aria-label="Interrumpir">×</button></div>`;
+  $('#xq').addEventListener('click',()=>$('#abort').click());
+  const sc=stage.querySelectorAll('.scene'),t0=performance.now()+6000,m=nat?natureSnd():{breath(){},stop(){}},narr=voice({tv:'airy',trate:.9,rate:.9,pitch:.95}),ntm=[];let nq=[],nwork=false,scn=0;let k=0,to=0,si=0,alive=true;
+  stage.querySelectorAll('.media').forEach(m=>{m.addEventListener('error',()=>m.remove());if(m.tagName==='VIDEO')m.addEventListener('playing',()=>m.classList.add('ok'));else m.addEventListener('load',()=>m.classList.add('ok'))});
+  const pump=async()=>{if(nwork)return;nwork=true;while(alive&&nq.length){const it=nq.shift();if(it.s!=null&&it.s!==scn)continue;ev('tarea','narracion',{d:it.tag});await narr.say(it.ln,it.clip);await sleep(1200)}nwork=false};
+  const say=(ln,tag,clip,s)=>{if(!alive)return;nq.push({ln,tag,clip,s});pump()};
+  const show=i=>{scn=i;nq=nq.filter(x=>x.s==null||x.s===i);sc.forEach((x,j)=>{x.classList.toggle('on',j===i);const v=x.querySelector('video');if(v){if(j===i){try{v.currentTime=0;const p=v.play();p&&p.catch(()=>{})}catch(e){}}else setTimeout(()=>{if(!x.classList.contains('on'))try{v.pause()}catch(e){}},4500)}});
+    ev('tarea','escena',{d:SS[i].n});
+    if(!nat){const L=GUIDE[i],gap=(per-3000)/L.length;L.forEach((ln,k)=>ntm.push(setTimeout(()=>say(ln,'escena'+(i+1)+'_frase'+(k+1),`g${i}_${k}`,i),1500+k*gap)))}};show(0);
+  if(nat)ntm.push(setTimeout(()=>say('Respire lento y profundo, siguiendo el sonido del viento: entra despacio, y sale despacio.','intro_naturaleza','intro_nat'),1200));
+  let idx=0;si=setInterval(()=>{idx=(idx+1)%SS.length;show(idx)},per);
+  let next=t0;
+  const step=()=>{if(!alive)return;const up=k%2===0,d=up?IN:EX;m.breath(up,d/1000);
+    ev('tarea',up?'inhala_inicio':'exhala_inicio',{d:'ciclo='+(Math.floor(k/2)+1)+'|rpm=8|guia=viento'});k++;next+=d;to=setTimeout(step,next-performance.now())};
+  if(nat)to=setTimeout(step,6000);
+  return()=>{alive=false;clearTimeout(to);clearInterval(si);ntm.forEach(clearTimeout);narr.stop();m.stop()}}
+
+/* sonidos de la naturaleza: lluvia suave, arroyo, pájaros y viento que acompaña la respiración */
+function noiseBuf(A,sec,brown){const len=A.sampleRate*sec,b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);let x=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;if(brown){x=.985*x+.015*w;d[i]=x*6}else d[i]=w}return b}
+function natureSnd(){
+  if(!audio)return{breath(){},stop(){}};
+  const A=audio,T=()=>A.currentTime;let alive=true;const tms=[];
+  const out=A.createGain();out.gain.setValueAtTime(0,T());out.gain.linearRampToValueAtTime(.7,T()+4);out.connect(A.destination);
+  const loop=(buf,type,f,q,g)=>{const s=A.createBufferSource();s.buffer=buf;s.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=A.createGain();gg.gain.value=g;s.connect(fl);fl.connect(gg);gg.connect(out);s.start();return{s,gg}};
+  const rain=loop(noiseBuf(A,3,false),'highpass',2500,.5,.035),stream=loop(noiseBuf(A,4,true),'bandpass',900,.8,.12),wind=loop(noiseBuf(A,4,true),'lowpass',400,.5,.05);
+  function bird(){if(!alive)return;const t=T(),n=2+Math.floor(Math.random()*4),base=2200+Math.random()*1500;
+    for(let i=0;i<n;i++){const o=A.createOscillator(),g=A.createGain(),s=t+i*(.12+Math.random()*.08);o.type='sine';o.frequency.setValueAtTime(base,s);o.frequency.exponentialRampToValueAtTime(base*(1.3+Math.random()*.4),s+.07);
+      g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.03,s+.01);g.gain.exponentialRampToValueAtTime(.0005,s+.1);o.connect(g);g.connect(out);o.start(s);o.stop(s+.12)}
+    tms.push(setTimeout(bird,2500+Math.random()*6000))}
+  tms.push(setTimeout(bird,1500));
+  return{breath(up,dd=5){if(!alive)return;const t=T(),p=wind.gg.gain;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(up?.3:.05,t+dd)},
+    stop(){alive=false;tms.forEach(clearTimeout);const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+2.5);
+      setTimeout(()=>{try{[rain,stream,wind].forEach(x=>x.s.stop());out.disconnect()}catch(e){}},3000)}}}
+
+/* jazz de café generado: piano eléctrico, contrabajo caminando, escobillas y ambiente de cafetería */
+function jazzSnd(){
+  if(!audio)return{breath(){},stop(){}};
+  const A=audio,T=()=>A.currentTime;let alive=true;const tms=[];
+  const out=A.createGain();out.gain.setValueAtTime(0,T());out.gain.linearRampToValueAtTime(.55,T()+3);const mlp=A.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=6000;out.connect(mlp);mlp.connect(A.destination);
+  const dl=A.createDelay(1);dl.delayTime.value=.23;const fb=A.createGain();fb.gain.value=.25;const wet=A.createGain();wet.gain.value=.25;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out);
+  const wn=noiseBuf(A,2,false);
+  const BPM=72,B=60/BPM;
+  const CH=[{b:[98,116.54,146.83,123.47],v:[233.08,293.66,349.23,440]},{b:[130.81,110,98,82.41],v:[329.63,440,466.16,587.33]},
+            {b:[87.31,110,130.81,138.59],v:[220,261.63,329.63,392]},{b:[146.83,130.81,110,103.83],v:[174.61,220,261.63,329.63]}];
+  const MEL=[349.23,392,440,523.25,587.33,698.46,783.99];
+  function ep(t,f,d,vel){const c=A.createOscillator(),m=A.createOscillator(),mg=A.createGain(),g=A.createGain();c.frequency.value=f;m.frequency.value=f;
+    mg.gain.setValueAtTime(f*1.4,t);mg.gain.exponentialRampToValueAtTime(f*.08,t+.35);m.connect(mg);mg.connect(c.frequency);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+.008);g.gain.exponentialRampToValueAtTime(vel*.35,t+.6);g.gain.setValueAtTime(vel*.35,t+d);g.gain.exponentialRampToValueAtTime(.0005,t+d+.4);
+    c.connect(g);g.connect(out);g.connect(dl);c.start(t);m.start(t);c.stop(t+d+.45);m.stop(t+d+.45)}
+  function bass(t,f){const o=A.createOscillator(),s=A.createOscillator(),lp=A.createBiquadFilter(),g=A.createGain();o.type='triangle';o.frequency.value=f;s.frequency.value=f;lp.type='lowpass';lp.frequency.value=700;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.015);g.gain.exponentialRampToValueAtTime(.08,t+B*.9);g.gain.linearRampToValueAtTime(0,t+B*.98);o.connect(lp);s.connect(lp);lp.connect(g);g.connect(out);o.start(t);s.start(t);o.stop(t+B);s.stop(t+B)}
+  function hit(t,type,f,v,d){const s=A.createBufferSource();s.buffer=wn;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=A.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(fl);fl.connect(g);g.connect(out);s.start(t,Math.random()*1.5);s.stop(t+d+.02)}
+  const chat=A.createBufferSource();chat.buffer=noiseBuf(A,4,false);chat.loop=true;const cf=A.createBiquadFilter();cf.type='bandpass';cf.frequency.value=550;cf.Q.value=1.2;const cg=A.createGain();cg.gain.value=.025;chat.connect(cf);cf.connect(cg);cg.connect(out);chat.start();
+  function clink(){if(!alive)return;const t=T()+.05;[3200+Math.random()*900,5100].forEach(f=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;g.gain.setValueAtTime(.012,t);g.gain.exponentialRampToValueAtTime(.0003,t+.4);o.connect(g);g.connect(out);o.start(t);o.stop(t+.42)});tms.push(setTimeout(clink,6000+Math.random()*12000))}
+  tms.push(setTimeout(clink,4000));
+  let nb=T()+.2,beat=0;
+  const sch=setInterval(()=>{if(!alive)return;while(nb<T()+.35){const bar=Math.floor(beat/4)%4,bt=beat%4,c=CH[bar],sw=B*2/3;
+      bass(nb,c.b[bt]);hit(nb,'highpass',7000,bt%2?.05:.035,.28);if(bt===1||bt===3){hit(nb+sw,'highpass',7000,.025,.18);hit(nb,'bandpass',2500,.06,.25)}
+      if(bt===0)c.v.forEach(f=>ep(nb,f,B*1.1,.035));if(bt===1&&Math.random()<.7)c.v.forEach(f=>ep(nb+sw,f,B*.7,.025));
+      if(Math.random()<.35)ep(nb+(Math.random()<.5?0:sw),MEL[Math.floor(Math.random()*MEL.length)],B*.6,.045);
+      nb+=B;beat++}},100);
+  return{breath(){},stop(){alive=false;clearInterval(sch);tms.forEach(clearTimeout);const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+2.5);
+    setTimeout(()=>{try{chat.stop();out.disconnect()}catch(e){}},3000)}}}
+
+/* fondo de estrés: obra en construcción y llamadas de teléfono que hay que atender a gritos */
+/* llamadas: I = repartidor al otro lado del teléfono (grabación con filtro telefónico), A = la persona que contesta */
+const CALLS=[[["I", "Hola, buenas. ¿Hablo con el titular del pedido? Le llamo de la mensajería, tengo un paquete para usted."], ["A", "¿Sí? Perdone, no le oigo bien, aquí al lado están construyendo."], ["I", "Le digo que estoy en la puerta con su paquete. ¿Está usted en casa?"], ["A", "¿Cómo? ¿Que está dónde? ¡Hable más alto, por favor!"], ["I", "¡En la puerta! Necesito que baje a firmar."], ["A", "Vale, vale. Ahora no puedo bajar, ¿me lo puede dejar con el portero?"], ["I", "No, tiene que firmarlo usted. Si no, me lo tengo que llevar."], ["A", "¡No, espere! ¡Espere un momento, que no le entiendo con este ruido!"]], [["I", "Buenas tardes, le llamo otra vez por el envío. No encuentro el número de su portal."], ["A", "¿Qué número? Es el treinta y siete. ¿Me oye?"], ["I", "¿Treinta y siete o cuarenta y siete? Se corta mucho."], ["A", "¡Treinta y siete! ¡Tres, siete!"], ["I", "Vale. Tengo más entregas; si no baja en cinco minutos, lo dejo en la oficina."], ["A", "No, no, por favor, deme un minuto, que estoy con otra cosa."]], [["I", "Hola, soy el repartidor otra vez. ¿Me puede dar el número de referencia del pedido?"], ["A", "¿Una referencia? Espere... no la tengo a mano."], ["I", "Sin la referencia no puedo dejárselo. Es un código de ocho cifras."], ["A", "¿Ocho cifras? ¡Con este taladro no oigo nada!"], ["I", "Mire, le mando un mensaje y me lo contesta, ¿de acuerdo?"], ["A", "Sí, sí, mándemelo, que así no hay manera."]], [["I", "Hola, ¿sigue ahí? Le aviso de que me tengo que ir ya."], ["A", "¡No, no se vaya! ¡Ya bajo!"], ["I", "Le doy dos minutos. Si no, lo devuelvo al almacén."], ["A", "¡Vale, dos minutos! ¿Hola? ¿Hola? Creo que se ha cortado."]]];
+function stressSnd(){
+  if(!audio)return{stop(){},level(){}};
+  const A=audio,T=()=>A.currentTime;let alive=true;const tms=[],sp=voice({tv:'rounded',trate:1.1,rate:1.12});
+  const out=A.createGain();out.gain.setValueAtTime(0,T());out.gain.linearRampToValueAtTime(.55,T()+3);out.connect(A.destination);let lvl=2;
+  const wn=noiseBuf(A,2,false),bn=noiseBuf(A,4,true);
+  const rum=A.createBufferSource();rum.buffer=bn;rum.loop=true;const rf=A.createBiquadFilter();rf.type='lowpass';rf.frequency.value=180;const rg=A.createGain();rg.gain.value=.45;rum.connect(rf);rf.connect(rg);rg.connect(out);rum.start();
+  const env=(g,t,v,d,a=.05)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d)};
+  const sched=(fn,min,max,first)=>{const go=()=>{if(!alive)return;fn(T()+.05);tms.push(setTimeout(go,min+Math.random()*(max-min)))};tms.push(setTimeout(go,first??min*Math.random()))};
+  function jack(t){const d=3+Math.random()*5,s=A.createBufferSource();s.buffer=wn;s.loop=true;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.7;
+    const am=A.createGain();am.gain.value=.5;const l=A.createOscillator();l.type='square';l.frequency.value=21+Math.random()*4;const lg=A.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
+    const th=A.createOscillator();th.frequency.value=55;const tg=A.createGain();tg.gain.value=.35;th.connect(tg);tg.connect(am);
+    const g=A.createGain();env(g,t,.55,d);s.connect(bp);bp.connect(am);am.connect(g);g.connect(out);[s,l,th].forEach(x=>{x.start(t);x.stop(t+d)});ev('tarea','ruido',{d:'martillo_neumatico'})}
+  function hammer(t){const n=4+Math.floor(Math.random()*7);let s=t;for(let i=0;i<n;i++){const b=A.createBufferSource();b.buffer=wn;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=2200;const g=A.createGain();
+      g.gain.setValueAtTime(.9,s);g.gain.exponentialRampToValueAtTime(.001,s+.06);b.connect(f);f.connect(g);g.connect(out);b.start(s,Math.random());b.stop(s+.08);
+      [2650,3950].forEach(fr=>{const o=A.createOscillator(),pg=A.createGain();o.frequency.value=fr*(.97+Math.random()*.06);pg.gain.setValueAtTime(.07,s);pg.gain.exponentialRampToValueAtTime(.0005,s+.35);o.connect(pg);pg.connect(out);o.start(s);o.stop(s+.36)});
+      s+=.45+Math.random()*.4}ev('tarea','ruido',{d:'martillazos'})}
+  function grinder(t){const d=3+Math.random()*4,o=A.createOscillator(),bp=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.linearRampToValueAtTime(190,t+.8);o.frequency.setValueAtTime(190,t+d-.6);o.frequency.linearRampToValueAtTime(120,t+d);
+    bp.type='bandpass';bp.frequency.value=2800;bp.Q.value=2;const s=A.createBufferSource();s.buffer=wn;s.loop=true;const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=3500;const ng=A.createGain();ng.gain.value=.5;
+    env(g,t,.22,d,.4);o.connect(bp);bp.connect(g);s.connect(hp);hp.connect(ng);ng.connect(g);g.connect(out);o.start(t);o.stop(t+d);s.start(t);s.stop(t+d);ev('tarea','ruido',{d:'radial'})}
+  function beeper(t){const d=4+Math.random()*4;for(let s=t;s<t+d;s+=.9){const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=1030;env(g,s,.05,.45,.01);o.connect(g);g.connect(out);o.start(s);o.stop(s+.46)}ev('tarea','ruido',{d:'camion_marcha_atras'})}
+  function ring(t){const am=A.createGain();am.gain.value=.5;const l=A.createOscillator();l.type='square';l.frequency.value=20;const lg=A.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
+    const g=A.createGain();env(g,t,.2,1.6,.02);[1180,1520,2350].forEach(f=>{const o=A.createOscillator();o.frequency.value=f;o.connect(am);o.start(t);o.stop(t+1.6)});l.start(t);l.stop(t+1.6);am.connect(g);g.connect(out)}
+  let ci=Math.floor(Math.random()*CALLS.length);
+  const phone=A.createBiquadFilter();phone.type='highpass';phone.frequency.value=450;const pl=A.createBiquadFilter();pl.type='lowpass';pl.frequency.value=3000;
+  const ws=A.createWaveShaper();{const n=256,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(2.2*x)}ws.curve=cv}const pg=A.createGain();pg.gain.value=.55;phone.connect(pl);pl.connect(ws);ws.connect(pg);pg.connect(A.destination);
+  async function call(){if(!alive)return;if(lvl<1){tms.push(setTimeout(call,5000));return}const t=T()+.05,n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)ring(t+i*3);ev('tarea','telefono',{d:'timbre'});
+    await sleep(n*3000);const c=ci++%CALLS.length,lines=CALLS[c];ev('tarea','telefono',{d:'contesta|llamada'+(c+1)});
+    for(const [k,[who,ln]] of lines.entries()){if(!alive)return;ev('tarea','voz',{d:(who==='I'?'repartidor':'contesta')+'|llamada'+(c+1)+'_frase'+(k+1)});
+      if(who==='I'){if(!await playClip(`c${c}_${k}`,phone))await sleep(3000)}else await sp.say(ln,`c${c}_${k}`);await sleep(300+Math.random()*500)}
+    ev('tarea','telefono',{d:'cuelga'});if(alive)tms.push(setTimeout(call,40000+Math.random()*35000))}
+  sched(jack,6000,16000,2000);sched(hammer,5000,12000);sched(grinder,9000,18000);sched(beeper,15000,30000);tms.push(setTimeout(call,12000+Math.random()*15000));
+  return{level(l){lvl=l;const t=T(),v=[.12,.45,.85][l];out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+2);ev('tarea','ruido_nivel',{d:['bajo','medio','alto'][l]})},
+    stop(){alive=false;tms.forEach(clearTimeout);sp&&sp.stop();const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.5);
+    setTimeout(()=>{try{rum.stop();out.disconnect()}catch(e){}},2000)}}}
+
+function rating(){return new Promise(res=>{
+  bar('valoracion');ev('valoracion','fase_inicio');$('#clock').textContent='—';
+  const stage=$('#stage');
+  stage.innerHTML=`<div class="rate"><h2>¿Cómo te has sentido durante la tarea?</h2>
+   <div class="q"><p>Agrado<span>1 = muy desagradable · 9 = muy agradable</span></p><div class="scale" data-k="valencia" data-n="9"></div></div>
+   <div class="q"><p>Activación<span>1 = muy calmado · 9 = muy activado</span></p><div class="scale" data-k="activacion" data-n="9"></div></div>
+   <div class="q"><p>Estrés<span>1 = nada · 10 = máximo</span></p><div class="scale" data-k="estres_tarea" data-n="10"></div></div>
+   <button class="go" id="rgo" disabled>Continuar a la recuperación</button><p class="hint">Responde con la mano libre.</p></div>`;
+  const ks=['valencia','activacion','estres_tarea'];
+  scales(stage,st.r,()=>{$('#rgo').disabled=!ks.every(k=>st.r[k])});
+  const out=()=>{clearInterval(iv);res()};
+  const iv=setInterval(()=>{if(st.aborted)out()},200);
+  $('#rgo').addEventListener('click',()=>{ev('valoracion','respuestas',{d:ks.map(k=>k+'='+st.r[k]).join('|')});ev('valoracion','fase_fin');out()})})}
+
+function csv(){const h='participante;sesion;condicion;t_epoch_ms;fecha;hora;fase;evento;detalle;correcto;rt_ms;limite_ms';
+  return h+'\n'+log.map(r=>{const[f,t]=stamp(r.t);return[UID,st.n,KEY[st.cond],r.t,f,t,r.fase,r.evento,String(r.d).replace(/;/g,','),r.c,r.rt,r.lim].join(';')}).join('\n')+'\n'}
+async function save(name,text){
+  try{if(window.claude){const d=await window.claude.use('downloads');if(d){await d.save({filename:name,data:text});return true}}}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return true}catch(e){return false}}
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){return false}}
+
+function lockEnd(on){['#again'].forEach(s=>$(s).disabled=on);$('#msg').textContent=on?'Conteste primero la pregunta sobre interrupciones y pulse Guardar.':''}
+function finish(){
+  ev('fin',st.aborted?'sesion_interrumpida':'sesion_fin',{d:st.score?`ensayos=${st.score.n}|aciertos=${st.score.nok}`:''});
+  st.running=false;try{lock&&lock.release()}catch(e){}
+  let text=csv();const[f,h]=stamp(st.t0),file=`${UID}_sesion${pad(st.n,3)}_${f}_${h.slice(0,8).replace(/:/g,'')}_${KEY[st.cond]}${st.test?'_prueba':''}.csv`;
+  const dt=t=>stamp(t).join(' ');const pt=k=>{const e=log.find(r=>r.fase===k&&r.evento==='fase_inicio');return e?dt(e.t):''};
+  const rts=log.filter(r=>r.evento==='respuesta'&&r.rt!=='').map(r=>r.rt),sc0=st.score||{n:'',nok:''};
+  const sum={basal_ini:pt('basal'),tarea_ini:pt('tarea'),valoracion_ini:pt('valoracion'),recuperacion_ini:pt('recuperacion'),resp12_ini:pt('resp12'),fin:dt(Date.now()),
+    estres_previo:pre.estres_previo??'',cafeina:pre.cafeina??'',ejercicio:pre.ejercicio??'',hora_acostarse:st.sleep?.bed??'',hora_levantarse:st.sleep?.wake??'',horas_sueno:hrs(st.sleep?.bed,st.sleep?.wake),estres_ayer:st.sleep?.es??'',estres_ayer_hora:st.sleep?.esh??'',estres_ayer_min:st.sleep?.esd??'',relax_ayer:st.sleep?.rx??'',relax_ayer_hora:st.sleep?.rxh??'',relax_ayer_min:st.sleep?.rxd??'',resp_guiada_rpm:st.rpmG??'',combinacion:st.combo??'',valencia:st.r.valencia??'',activacion:st.r.activacion??'',estres_tarea:st.r.estres_tarea??'',
+    ensayos:sc0.n,aciertos:sc0.nok,acierto_pct:sc0.n?Math.round(100*sc0.nok/sc0.n):'',rt_medio_ms:rts.length?Math.round(rts.reduce((a,b)=>a+b,0)/rts.length):''};
+  {const blk=[];let cb=null;for(const r of log){if(r.evento==='bloque'){cb={t:String(r.d).split('|')[1],ini:dt(r.t),n:0,ok:0,to:0,rt:[]};blk.push(cb)}else if(cb&&r.fase==='tarea'&&r.evento==='respuesta'){cb.n++;if(r.c===1)cb.ok++;if(String(r.d).startsWith('tiempo_agotado'))cb.to++;else if(r.rt!=='')cb.rt.push(+r.rt)}}
+    sum.fallos=sc0.n===''?'':sc0.n-sc0.nok;sum.duracion_s=Math.round((Date.now()-st.t0)/1000);sum.t0_epoch_ms=st.t0;sum.tiempos_agotados=blk.reduce((a,b)=>a+b.to,0);sum.reinicios_serie=log.filter(r=>r.evento==='reinicio_serie').length;{const s=log.find(r=>r.evento==='estimulo'&&String(r.d).startsWith('serie|'));const m=s&&String(s.d).match(/actual=(\d+)\|resta=(\d+)/);sum.serie_inicio=m?m[1]:'';sum.serie_resta=m?m[2]:''}
+    [0,1,2].forEach(i=>{const b=blk[i];const p='b'+(i+1)+'_';sum[p+'tarea']=b?b.t:'';sum[p+'ini']=b?b.ini:'';sum[p+'rt_medio_ms']=b&&b.rt.length?Math.round(b.rt.reduce((x,y)=>x+y,0)/b.rt.length):'';sum[p+'ensayos']=b?b.n:'';sum[p+'aciertos']=b?b.ok:'';sum[p+'fallos']=b?b.n-b.ok:''})}
+  if(!st.test&&!st.aborted&&Array.isArray(db.q))db.q.shift();
+  sum.incidencias='sin_responder';sum.incidencias_detalle='';
+  const rec={uid:UID,rid:UID+'_'+st.t0,t0:st.t0,n:st.n,cond:st.cond,fecha:f,hora:h.slice(0,8),ok:!st.aborted&&!st.test,test:st.test,ab:st.aborted,file,csv:text,sum};
+  db.ses.push(rec);store(db);
+  const syncMsg=ok=>{$('#sync').textContent=ok?'Datos enviados al investigador.':'No se pudieron enviar los datos ahora: quedan guardados en este dispositivo y se enviarán la próxima vez que entre. Si el problema continúa, avise al investigador.'};
+  $('#sync').textContent='Enviando datos…';sync(rec).then(syncMsg);
+  document.querySelectorAll('#inc input').forEach(x=>x.checked=false);$('#incd').value='';$('#incmsg').textContent='';
+  $('#incsave').onclick=()=>{const v=[...document.querySelectorAll('#inc input:checked')].map(x=>x.value),d=$('#incd').value.trim().replace(/[;\r\n]+/g,' ');
+    if(!v.length&&!d){$('#incmsg').textContent='Marque al menos una opción.';return}
+    log=log.filter(r=>r.evento!=='incidencias');ev('fin','incidencias',{d:'tipos='+(v.join(',')||'otra')+(d?'|detalle='+d:'')});
+    text=csv();rec.csv=text;sum.incidencias=v.join(',')||'otra';sum.incidencias_detalle=d;store(db);
+    $('#incmsg').textContent='Guardado.';lockEnd(false);$('#sync').textContent='Enviando datos…';sync(rec).then(syncMsg)};
+  lockEnd(true);
+  $('#run').hidden=true;$('#end').hidden=false;window.scrollTo(0,0);
+  $('#endt').textContent=st.aborted?'Sesión interrumpida':st.test?'Prueba completada':'Sesión completada';
+  const sc=st.score,items=[['Sesión','nº '+st.n],['Tarea',NAME[st.cond]],['Fecha',f],['Inicio',h.slice(0,8)],['Duración',fmt(Date.now()-st.t0)]];
+  if(sc&&st.cond!=='R')items.push(['Acierto',Math.round(100*sc.nok/Math.max(1,sc.n))+' % de '+sc.n]);
+  if(st.r.estres_tarea)items.push(['Estrés en la tarea',st.r.estres_tarea+' / 10']);
+  $('#sum').innerHTML=items.map(([k,v])=>`<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+}
+$('#again').addEventListener('click',()=>{$('#end').hidden=true;$('#home').hidden=false;
+  delete pre.estres_previo;delete pre.cafeina;delete pre.ejercicio;delete pre.ev_estres;delete pre.ev_relax;document.querySelectorAll('#home .scale button').forEach(x=>x.setAttribute('aria-pressed','false'));fillDays();hist();sleepUI();check();window.scrollTo(0,0)});
+}
+</script>
+</body></html>
