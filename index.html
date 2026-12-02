@@ -517,6 +517,7 @@ async function start(){
   if(db.perfil?.nuevo){ev('inicio','perfil',{d:`edad=${db.perfil.edad}|sexo=${db.perfil.sexo}|mano=${db.perfil.mano}|muneca=${db.perfil.muneca}|fototipo=${db.perfil.fototipo}|cafeina=${db.perfil.caf}|actividad=${db.perfil.act}`});delete db.perfil.nuevo;store(db)}
   ev('inicio','sesion_inicio',{d:`sesion=${n}|condicion=${KEY[cond]}|modo=${test?'prueba':'normal'}|estres_previo=${pre.estres_previo}|cafeina=${pre.cafeina}|ejercicio=${pre.ejercicio}|comida=${pre.comida}`});
   $('#home').hidden=true;$('#run').hidden=false;window.scrollTo(0,0);
+  preloadS(cond==='E'?['obra','martillo','radial','timbre','espera']:cond==='N'?['lluvia','arroyo','pajaros','viento']:cond==='R'?['olas']:[]);
   const D=window.__RUTINA_D||{b:120,t:300,r:120,g:60};st.dur=D;
   const noisy=f=>s=>{const stop=f(s),nz=stressSnd();return()=>{stop();nz.stop()}};
   const T={E:s=>{const nz=stressSnd(),combo=stressCombo(),lv=[[2],[0,2],[0,1,2]][combo.length-1];st.combo=combo.map(c=>c.k).join('+');ev('tarea','combinacion',{d:st.combo});
@@ -759,11 +760,11 @@ function breath(stage,kind){
   stage.innerHTML=`<div class="breath full">${SS.map((s,i)=>`<div class="scene${i?'':' on'}"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SC[s.f].s()}</svg>${s.v?`<video class="media" src="${s.v}" muted playsinline loop preload="auto"></video>`:`<img class="media kb" src="${s.i}" alt="">`}</div>`).join('')}
     <button class="xq" id="xq" aria-label="Interrumpir">×</button></div>`;
   $('#xq').addEventListener('click',()=>$('#abort').click());
-  const sc=stage.querySelectorAll('.scene'),t0=performance.now()+6000,m=nat?natureSnd():{breath(){},stop(){}},narr=voice({tv:'airy',trate:.9,rate:.9,pitch:.95}),ntm=[];let nq=[],nwork=false,scn=0;let k=0,to=0,si=0,alive=true;
+  const sc=stage.querySelectorAll('.scene'),t0=performance.now()+6000,m=nat?natureSnd():{breath(){},stop(){}},narr=voice({tv:'airy',trate:.9,rate:.9,pitch:.95}),ntm=[];let olas=null;if(!nat&&audio)loadS('olas').then(b=>{if(b&&alive){olas=loopS(b,audio.destination,0)}});let nq=[],nwork=false,scn=0;let k=0,to=0,si=0,alive=true;
   stage.querySelectorAll('.media').forEach(m=>{m.addEventListener('error',()=>m.remove());if(m.tagName==='VIDEO')m.addEventListener('playing',()=>m.classList.add('ok'));else m.addEventListener('load',()=>m.classList.add('ok'))});
   const pump=async()=>{if(nwork)return;nwork=true;while(alive&&nq.length){const it=nq.shift();if(it.s!=null&&it.s!==scn)continue;ev('tarea','narracion',{d:it.tag});await narr.say(it.ln,it.clip);await sleep(1200)}nwork=false};
   const say=(ln,tag,clip,s)=>{if(!alive)return;nq.push({ln,tag,clip,s});pump()};
-  const show=i=>{scn=i;nq=nq.filter(x=>x.s==null||x.s===i);sc.forEach((x,j)=>{x.classList.toggle('on',j===i);const v=x.querySelector('video');if(v){if(j===i){try{v.currentTime=0;const p=v.play();p&&p.catch(()=>{})}catch(e){}}else setTimeout(()=>{if(!x.classList.contains('on'))try{v.pause()}catch(e){}},4500)}});
+  const show=i=>{scn=i;if(olas){const t=audio.currentTime,q=olas.g.gain;q.cancelScheduledValues(t);q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(SS[i].n==='Playa tranquila'?.35:0,t+4)}nq=nq.filter(x=>x.s==null||x.s===i);sc.forEach((x,j)=>{x.classList.toggle('on',j===i);const v=x.querySelector('video');if(v){if(j===i){try{v.currentTime=0;const p=v.play();p&&p.catch(()=>{})}catch(e){}}else setTimeout(()=>{if(!x.classList.contains('on'))try{v.pause()}catch(e){}},4500)}});
     ev('tarea','escena',{d:SS[i].n});
     if(!nat){const L=GUIDES[gv][i],gap=(per-3000)/L.length;L.forEach((ln,k)=>ntm.push(setTimeout(()=>say(ln,'escena'+(i+1)+'_frase'+(k+1),`${GPRE[gv]}${i}_${k}`,i),1500+k*gap)))}};show(0);
   if(nat)ntm.push(setTimeout(()=>say('Respire lento y profundo, siguiendo el sonido del viento: entra despacio, y sale despacio.','intro_naturaleza','intro_nat'),1200));
@@ -772,24 +773,35 @@ function breath(stage,kind){
   const step=()=>{if(!alive)return;const up=k%2===0,d=up?IN:EX;m.breath(up,d/1000);
     ev('tarea',up?'inhala_inicio':'exhala_inicio',{d:'ciclo='+(Math.floor(k/2)+1)+'|rpm=8|guia=viento'});k++;next+=d;to=setTimeout(step,next-performance.now())};
   if(nat)to=setTimeout(step,6000);
-  return()=>{alive=false;clearTimeout(to);clearInterval(si);ntm.forEach(clearTimeout);narr.stop();m.stop()}}
+  return()=>{alive=false;clearTimeout(to);clearInterval(si);ntm.forEach(clearTimeout);narr.stop();m.stop();if(olas){const t=audio.currentTime;olas.g.gain.cancelScheduledValues(t);olas.g.gain.setValueAtTime(olas.g.gain.value,t);olas.g.gain.linearRampToValueAtTime(0,t+2);setTimeout(()=>{try{olas.s.stop()}catch(e){}},2500)}}}
 
 /* sonidos de la naturaleza: lluvia suave, arroyo, pájaros y viento que acompaña la respiración */
 function noiseBuf(A,sec,brown){const len=A.sampleRate*sec,b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);let x=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;if(brown){x=.985*x+.015*w;d[i]=x*6}else d[i]=w}return b}
+/* grabaciones reales (carpeta s/): si alguna no carga, se usa el sonido sintético equivalente */
+const sprom={},sget={};
+const loadS=n=>sprom[n]||(sprom[n]=(async()=>{if(!audio)return null;try{const r=await fetch('s/'+n+'.mp3');if(!r.ok)return null;const b=await audio.decodeAudioData(await r.arrayBuffer());sget[n]=b;return b}catch(e){return null}})());
+const preloadS=l=>l.forEach(loadS);
+function loopS(b,dest,g){const A=audio,s=A.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=b.duration-.06;const gn=A.createGain();gn.gain.setValueAtTime(0,A.currentTime);
+  s.connect(gn);gn.connect(dest);s.start(A.currentTime,.06+Math.random()*Math.max(0,b.duration-1));gn.gain.linearRampToValueAtTime(g,A.currentTime+3);return{s,g:gn}}
+function segS(b,dest,t,d,g,off){const A=audio;d=Math.min(d,b.duration-.1);off=off??Math.random()*Math.max(0,b.duration-d-.1);const s=A.createBufferSource();s.buffer=b;const gn=A.createGain();
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.12);gn.gain.setValueAtTime(g,t+Math.max(.2,d-.3));gn.gain.linearRampToValueAtTime(0,t+d);s.connect(gn);gn.connect(dest);s.start(t,off,d+.05);return s}
 function natureSnd(){
   if(!audio)return{breath(){},stop(){}};
   const A=audio,T=()=>A.currentTime;let alive=true;const tms=[];
   const out=A.createGain();out.gain.setValueAtTime(0,T());out.gain.linearRampToValueAtTime(.7,T()+4);out.connect(A.destination);
   const loop=(buf,type,f,q,g)=>{const s=A.createBufferSource();s.buffer=buf;s.loop=true;const fl=A.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=A.createGain();gg.gain.value=g;s.connect(fl);fl.connect(gg);gg.connect(out);s.start();return{s,gg}};
   const rain=loop(noiseBuf(A,3,false),'highpass',2500,.5,.035),stream=loop(noiseBuf(A,4,true),'bandpass',900,.8,.12),wind=loop(noiseBuf(A,4,true),'lowpass',400,.5,.05);
-  function bird(){if(!alive)return;const t=T(),n=2+Math.floor(Math.random()*4),base=2200+Math.random()*1500;
+  function bird(){if(!alive)return;if(realBirds)return;const t=T(),n=2+Math.floor(Math.random()*4),base=2200+Math.random()*1500;
     for(let i=0;i<n;i++){const o=A.createOscillator(),g=A.createGain(),s=t+i*(.12+Math.random()*.08);o.type='sine';o.frequency.setValueAtTime(base,s);o.frequency.exponentialRampToValueAtTime(base*(1.3+Math.random()*.4),s+.07);
       g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.03,s+.01);g.gain.exponentialRampToValueAtTime(.0005,s+.1);o.connect(g);g.connect(out);o.start(s);o.stop(s+.12)}
     tms.push(setTimeout(bird,2500+Math.random()*6000))}
+  let realBirds=false,windReal=null;const real=[];
+  [['lluvia',rain,.45],['arroyo',stream,.55],['pajaros',null,.5],['viento',wind,0]].forEach(([n,syn,g])=>loadS(n).then(b=>{if(!b||!alive)return;
+    const L=loopS(b,out,g);real.push(L);if(syn){syn.gg.gain.setTargetAtTime(0,T(),1)}if(n==='pajaros')realBirds=true;if(n==='viento')windReal=L}));
   tms.push(setTimeout(bird,1500));
-  return{breath(up,dd=5){if(!alive)return;const t=T(),p=wind.gg.gain;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(up?.3:.05,t+dd)},
+  return{breath(up,dd=5){if(!alive)return;const t=T();if(windReal){const q=windReal.g.gain;q.cancelScheduledValues(t);q.setValueAtTime(q.value,t);q.linearRampToValueAtTime(up?.9:.12,t+dd)}const p=wind.gg.gain;if(windReal)return;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(up?.3:.05,t+dd)},
     stop(){alive=false;tms.forEach(clearTimeout);const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+2.5);
-      setTimeout(()=>{try{[rain,stream,wind].forEach(x=>x.s.stop());out.disconnect()}catch(e){}},3000)}}}
+      setTimeout(()=>{try{[rain,stream,wind].concat(real).forEach(x=>x.s.stop());out.disconnect()}catch(e){}},3000)}}}
 
 /* jazz de café generado: piano eléctrico, contrabajo caminando, escobillas y ambiente de cafetería */
 function jazzSnd(){
@@ -830,9 +842,10 @@ function stressSnd(){
   const out=A.createGain();out.gain.setValueAtTime(0,T());out.gain.linearRampToValueAtTime(.55,T()+3);out.connect(A.destination);let lvl=2;
   const wn=noiseBuf(A,2,false),bn=noiseBuf(A,4,true);
   const rum=A.createBufferSource();rum.buffer=bn;rum.loop=true;const rf=A.createBiquadFilter();rf.type='lowpass';rf.frequency.value=180;const rg=A.createGain();rg.gain.value=.45;rum.connect(rf);rf.connect(rg);rg.connect(out);rum.start();
+  let obraL=null;loadS('obra').then(b=>{if(!b||!alive)return;obraL=loopS(b,out,.8);rg.gain.setTargetAtTime(.15,T(),1)});
   const env=(g,t,v,d,a=.05)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d)};
   const sched=(fn,min,max,first)=>{const go=()=>{if(!alive)return;fn(T()+.05);tms.push(setTimeout(go,min+Math.random()*(max-min)))};tms.push(setTimeout(go,first??min*Math.random()))};
-  function jack(t){const d=3+Math.random()*5,s=A.createBufferSource();s.buffer=wn;s.loop=true;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.7;
+  function jack(t){if(sget.martillo){segS(sget.martillo,out,t,3+Math.random()*5,.9);ev('tarea','ruido',{d:'martillo_neumatico'});return}const d=3+Math.random()*5,s=A.createBufferSource();s.buffer=wn;s.loop=true;const bp=A.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.7;
     const am=A.createGain();am.gain.value=.5;const l=A.createOscillator();l.type='square';l.frequency.value=21+Math.random()*4;const lg=A.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
     const th=A.createOscillator();th.frequency.value=55;const tg=A.createGain();tg.gain.value=.35;th.connect(tg);tg.connect(am);
     const g=A.createGain();env(g,t,.55,d);s.connect(bp);bp.connect(am);am.connect(g);g.connect(out);[s,l,th].forEach(x=>{x.start(t);x.stop(t+d)});ev('tarea','ruido',{d:'martillo_neumatico'})}
@@ -840,23 +853,24 @@ function stressSnd(){
       g.gain.setValueAtTime(.9,s);g.gain.exponentialRampToValueAtTime(.001,s+.06);b.connect(f);f.connect(g);g.connect(out);b.start(s,Math.random());b.stop(s+.08);
       [2650,3950].forEach(fr=>{const o=A.createOscillator(),pg=A.createGain();o.frequency.value=fr*(.97+Math.random()*.06);pg.gain.setValueAtTime(.07,s);pg.gain.exponentialRampToValueAtTime(.0005,s+.35);o.connect(pg);pg.connect(out);o.start(s);o.stop(s+.36)});
       s+=.45+Math.random()*.4}ev('tarea','ruido',{d:'martillazos'})}
-  function grinder(t){const d=3+Math.random()*4,o=A.createOscillator(),bp=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.linearRampToValueAtTime(190,t+.8);o.frequency.setValueAtTime(190,t+d-.6);o.frequency.linearRampToValueAtTime(120,t+d);
+  function grinder(t){if(sget.radial){segS(sget.radial,out,t,3+Math.random()*4,.75);ev('tarea','ruido',{d:'radial'});return}const d=3+Math.random()*4,o=A.createOscillator(),bp=A.createBiquadFilter(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.linearRampToValueAtTime(190,t+.8);o.frequency.setValueAtTime(190,t+d-.6);o.frequency.linearRampToValueAtTime(120,t+d);
     bp.type='bandpass';bp.frequency.value=2800;bp.Q.value=2;const s=A.createBufferSource();s.buffer=wn;s.loop=true;const hp=A.createBiquadFilter();hp.type='highpass';hp.frequency.value=3500;const ng=A.createGain();ng.gain.value=.5;
     env(g,t,.22,d,.4);o.connect(bp);bp.connect(g);s.connect(hp);hp.connect(ng);ng.connect(g);g.connect(out);o.start(t);o.stop(t+d);s.start(t);s.stop(t+d);ev('tarea','ruido',{d:'radial'})}
   function beeper(t){const d=4+Math.random()*4;for(let s=t;s<t+d;s+=.9){const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=1030;env(g,s,.05,.45,.01);o.connect(g);g.connect(out);o.start(s);o.stop(s+.46)}ev('tarea','ruido',{d:'camion_marcha_atras'})}
-  function ring(t){const am=A.createGain();am.gain.value=.5;const l=A.createOscillator();l.type='square';l.frequency.value=20;const lg=A.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
+  function ring(t,n){if(sget.timbre){segS(sget.timbre,A.destination,t,Math.min(sget.timbre.duration-.1,n*3),.7,0);return}const am=A.createGain();am.gain.value=.5;const l=A.createOscillator();l.type='square';l.frequency.value=20;const lg=A.createGain();lg.gain.value=.5;l.connect(lg);lg.connect(am.gain);
     const g=A.createGain();env(g,t,.2,1.6,.02);[1180,1520,2350].forEach(f=>{const o=A.createOscillator();o.frequency.value=f;o.connect(am);o.start(t);o.stop(t+1.6)});l.start(t);l.stop(t+1.6);am.connect(g);g.connect(out)}
   let ci=Math.floor(Math.random()*CALLS.length);
   const phone=A.createBiquadFilter();phone.type='highpass';phone.frequency.value=450;const pl=A.createBiquadFilter();pl.type='lowpass';pl.frequency.value=3000;
   const ws=A.createWaveShaper();{const n=256,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(2.2*x)}ws.curve=cv}const pg=A.createGain();pg.gain.value=.55;phone.connect(pl);pl.connect(ws);ws.connect(pg);pg.connect(A.destination);
-  async function call(){if(!alive)return;if(lvl<1){tms.push(setTimeout(call,5000));return}const t=T()+.05,n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++)ring(t+i*3);ev('tarea','telefono',{d:'timbre'});
+  async function call(){if(!alive)return;if(lvl<1){tms.push(setTimeout(call,5000));return}const t=T()+.05,n=2+Math.floor(Math.random()*2);if(sget.timbre)ring(t,n);else for(let i=0;i<n;i++)ring(t+i*3,1);ev('tarea','telefono',{d:'timbre'});
     await sleep(n*3000);const c=ci++%CALLS.length,lines=CALLS[c];ev('tarea','telefono',{d:'contesta|llamada'+(c+1)});
+    {const bw=await loadS('espera');if(bw&&alive){ev('tarea','telefono',{d:'mensaje_espera'});segS(bw,phone,T()+.05,bw.duration-.05,1,0);await sleep((bw.duration+.6)*1000)}}
     for(const [k,[who,ln]] of lines.entries()){if(!alive)return;ev('tarea','voz',{d:(who==='I'?'repartidor':'contesta')+'|llamada'+(c+1)+'_frase'+(k+1)});
       if(who==='I'){if(!await playClip(`c${c}_${k}`,phone))await sleep(3000)}else await sp.say(ln,`c${c}_${k}`);await sleep(300+Math.random()*500)}
     ev('tarea','telefono',{d:'cuelga'});if(alive)tms.push(setTimeout(call,40000+Math.random()*35000))}
   sched(jack,6000,16000,2000);sched(hammer,5000,12000);sched(grinder,9000,18000);sched(beeper,15000,30000);tms.push(setTimeout(call,12000+Math.random()*15000));
   return{level(l){lvl=l;const t=T(),v=[.12,.45,.85][l];out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+2);ev('tarea','ruido_nivel',{d:['bajo','medio','alto'][l]})},
-    stop(){alive=false;tms.forEach(clearTimeout);sp&&sp.stop();const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.5);
+    stop(){alive=false;tms.forEach(clearTimeout);sp&&sp.stop();try{obraL&&setTimeout(()=>obraL.s.stop(),2000)}catch(e){}const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.5);
     setTimeout(()=>{try{rum.stop();out.disconnect()}catch(e){}},2000)}}}
 
 function rating(){return new Promise(res=>{
